@@ -1,0 +1,219 @@
+import os, html, json
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+STAND = "18. Dezember 2026"
+MAIL = "darwishgamingsupport@gmail.com"
+OWNER = "Josef Darwish"
+BRAND = "Darwish Games"
+ADDR = "Meiselstraße 15–17/7/22, 1150 Wien, Österreich"
+
+CSS = """
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#1b1b1b,#f2f2f2);--mute:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#e4e0d6,#2c2c2c);--acc:light-dark(#b34d12,#ff9a5c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-underline-offset:3px}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+header .w{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+header .brand{font-weight:800;color:var(--ink);text-decoration:none;margin-right:auto}
+header nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;margin-left:14px}
+.w{max-width:820px;margin:0 auto;padding:0 20px}
+main .w{padding-top:36px;padding-bottom:56px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px}
+h2{font-size:22px;margin:34px 0 10px}
+h3{font-size:18px;margin:22px 0 6px}
+.lead{font-size:18px;color:var(--mute);margin:0 0 20px}
+.stand{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:0;list-style:none}
+.apps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.apps b{display:block;font-size:17px;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:8px 6px;vertical-align:top}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .w{padding-top:18px;padding-bottom:28px}
+ul{padding-left:1.2em}li{margin-bottom:4px}
+"""
+
+def page(path, title, body):
+    doc = f"""<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)}</title><meta name="robots" content="index,follow">
+<style>{CSS}</style></head><body>
+<header><div class="w"><a class="brand" href="index.html">{BRAND}</a><nav><a href="index.html#apps">Apps</a><a href="nutzungsbedingungen.html">AGB</a><a href="impressum.html">Impressum</a></nav></div></header>
+<main><div class="w">{body}</div></main>
+<footer><div class="w">© 2026 {OWNER} · {BRAND} · <a href="mailto:{MAIL}">{MAIL}</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a> · <a href="impressum.html">Impressum</a></div></footer>
+</body></html>"""
+    p = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w", encoding="utf-8").write(doc)
+
+VERANTWORTLICH = f"""<h2>1. Verantwortlicher</h2>
+<div class="card"><b>{OWNER}</b> ({BRAND})<br>{ADDR}<br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></div>
+<p>Für alle Fragen zum Datenschutz und zur Ausübung deiner Rechte schreib uns an diese E-Mail-Adresse.</p>"""
+
+RECHTE = """<h2>Deine Rechte</h2>
+<p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Eine erteilte Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Beschwerden kannst du bei der Österreichischen Datenschutzbehörde (Barichgasse 40–42, 1030 Wien, dsb.gv.at) einreichen.</p>
+<h2>Kinder</h2>
+<p>Wir erheben wissentlich keine personenbezogenen Daten von Kindern. Die App verlangt kein Konto und keine Angaben wie Name oder Geburtsdatum.</p>
+<h2>Website und E-Mail</h2>
+<p>Diese Seiten werden über GitHub Pages (GitHub, Inc., USA) bereitgestellt. Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt und angefragte Seite, um die Seite auszuliefern und abzusichern. Wir setzen auf dieser Website keine Cookies, keine Analyse- und keine Werbedienste ein. Wenn du uns per E-Mail schreibst, verarbeiten wir deine E-Mail-Adresse und den Inhalt deiner Nachricht nur zur Bearbeitung deiner Anfrage (E-Mail-Dienst: Google). Übermittlungen in die USA erfolgen auf Grundlage des EU-US Data Privacy Framework bzw. von Standardvertragsklauseln.</p>
+<h2>Änderungen</h2>
+<p>Wir passen diese Erklärung an, wenn sich die App oder die Rechtslage ändert. Es gilt die jeweils hier veröffentlichte Fassung.</p>"""
+
+def ads_section(name):
+    return f"""<h2>Freiwillige Werbung (Google AdMob)</h2>
+<p>{name} kann freiwillige Belohnungs-Videos anzeigen, zum Beispiel um im Spiel einen Bonus zu erhalten. Es gibt keine Werbung, die dich unterbricht, und kein Video startet ohne dein Antippen.</p>
+<ul>
+<li><b>Nur ab 18 Jahren:</b> Das Spiel fragt einmalig lokal nach deiner Altersgruppe. Nur wenn du angibst, mindestens 18 Jahre alt zu sein, wird das Werbe-SDK überhaupt angefragt. Die Angabe bleibt auf deinem Gerät.</li>
+<li><b>Einwilligung:</b> Im Europäischen Wirtschaftsraum, dem Vereinigten Königreich und der Schweiz holen wir über Googles Einwilligungsplattform (User Messaging Platform) deine Einwilligung ein, bevor Werbung geladen wird. Du kannst deine Auswahl im Spiel jederzeit über „Datenschutz-Einstellungen“ ändern.</li>
+<li><b>Nicht personalisiert:</b> Wir fordern ausschließlich nicht personalisierte Anzeigen an. Eine Werbe-ID (IDFA) erhält Google nur, wenn du in iOS ausdrücklich App-übergreifendes Tracking erlaubst.</li>
+<li><b>Verarbeitete Daten:</b> Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) verarbeitet dabei IP-Adresse (zur groben Standortbestimmung auf Länderebene), Geräte- und App-Informationen, Interaktionen mit der Anzeige und Diagnosedaten, um Anzeigen auszuliefern, zu begrenzen, abzurechnen und Betrug zu verhindern. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 3 TKG 2021). Details: <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.</li>
+</ul>"""
+
+def iap_section(name, revenuecat):
+    rc = ""
+    if revenuecat:
+        rc = """<p>Zur Prüfung, welche Käufe zu deinem Gerät gehören, nutzen wir RevenueCat (RevenueCat, Inc., USA). Dabei werden eine zufällige, pseudonyme App-Nutzerkennung, Kaufbelege und Transaktionsdaten (Produkt, Zeitpunkt, Preis, Land) sowie technische Gerätedaten verarbeitet. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Details: <a href="https://www.revenuecat.com/privacy">revenuecat.com/privacy</a>.</p>"""
+    return f"""<h2>In-App-Käufe</h2>
+<p>Käufe in {name} werden vollständig über den Apple App Store abgewickelt. Wir erhalten keine Zahlungsdaten wie Kreditkarten- oder Bankdaten. Apple übermittelt uns nur, welches Produkt gekauft wurde, damit es freigeschaltet werden kann. Für die Zahlung gilt die Datenschutzrichtlinie von Apple.</p>
+{rc}
+<p>Bereits gekaufte Inhalte kannst du jederzeit im Spiel über „Käufe wiederherstellen“ zurückholen.</p>"""
+
+APPS = [
+ dict(slug="oakrush", name="Oakrush: Talwacht", kind="game", ads=True, iap=True, rc=False,
+      desc="Mittelalterliches Turmverteidigungs-Spiel: verteidige dein Tal mit Türmen und Helden gegen Gegnerwellen.",
+      extra="""<h2>Game Center</h2><p>Für Ranglisten kann Oakrush Apples Game Center nutzen. Wenn du in iOS bei Game Center angemeldet bist, übermittelt Apple deinen Game-Center-Spielernamen und deine Punkte an die Rangliste. Das steuerst du in den iOS-Einstellungen unter „Game Center“.</p>"""),
+ dict(slug="raccoons-vs-socks", name="Raccoons vs. Socks", kind="game", ads=True, iap=True, rc=True,
+      desc="Tower-Defense mit Waschbären: platziere und verbessere Verteidiger gegen Wellen von Socken.", extra=""),
+ dict(slug="roof-rush", name="Roof Rush", kind="game", ads=True, iap=True, rc=True,
+      desc="Dachlauf-Spiel mit Katzen: springe über die Dächer verschiedener Länder und sammle Münzen.", extra=""),
+ dict(slug="deen-daily", name="Deen Daily", kind="deen", ads=False, iap=False, rc=False,
+      desc="Islamischer Alltagsbegleiter mit Gebetszeiten, Qibla-Richtung, Koran und Erinnerungen.", extra=""),
+ dict(slug="kraftstart", name="Kraftstart", kind="fit", ads=False, iap=False, rc=False,
+      desc="Calisthenics-Training für Einsteiger und Fortgeschrittene mit Übungen und Trainingsplänen.", extra=""),
+ dict(slug="pilates-zuhause", name="Pilates zuhause – 3D Training", kind="fit", ads=False, iap=False, rc=False,
+      desc="Pilates-Workouts für zuhause mit einer animierten 3D-Trainerin.", extra=""),
+]
+
+def privacy(a):
+    n = a["name"]
+    parts = [f"<h1>Datenschutzerklärung – {html.escape(n)}</h1>",
+             f'<p class="stand">Stand: {STAND}</p>',
+             f'<p class="lead">Kurz gesagt: {html.escape(n)} braucht kein Konto, und deine Daten aus der App bleiben auf deinem Gerät.' +
+             (" Werbung gibt es nur freiwillig und nur nach Einwilligung." if a["ads"] else " Es gibt keine Werbung und kein Tracking.") + "</p>",
+             VERANTWORTLICH,
+             "<h2>2. Daten auf deinem Gerät</h2>"]
+    if a["kind"] == "game":
+        parts.append("<p>Spielstand, Fortschritt, freigeschaltete Inhalte, Einstellungen (z. B. Lautstärke) und die gewählte Altersgruppe werden nur lokal auf deinem iPhone gespeichert. Wir haben keinen Zugriff darauf. Wenn du die App löschst, werden diese Daten entfernt.</p>")
+    elif a["kind"] == "deen":
+        parts.append("<p>Einstellungen, gewählte Stadt oder Moschee, Lesezeichen, Fortschritt, Dhikr-Zähler, Erinnerungen und zwischengespeicherte Gebetszeiten werden nur lokal auf deinem iPhone gespeichert. Es gibt kein Konto, keine Werbung, keine Analyse- oder Tracking-Dienste. Wenn du die App löschst, werden diese Daten entfernt.</p>")
+        parts.append("""<h2>3. Standort (optional)</h2>
+<p>Du kannst deine Stadt manuell wählen, dann wird kein Standort abgefragt. Nur wenn du ausdrücklich „Standort verwenden“ wählst, fragt iOS nach deiner Erlaubnis. Die Koordinaten werden für Gebetszeiten und die Qibla-Richtung verwendet und nicht als Verlauf gespeichert. Die Erlaubnis kannst du jederzeit in den iOS-Einstellungen entziehen.</p>
+<h2>4. Online-Dienste</h2>
+<ul>
+<li><b>Gebetszeiten:</b> Für die Online-Berechnung werden gerundete Koordinaten bzw. die gewählte Stadt, Datum, Zeitzone und Berechnungsmethode an den Dienst AlAdhan (aladhan.com) übermittelt. Dabei erhält der Anbieter technisch deine IP-Adresse.</li>
+<li><b>Koran-Audio:</b> Beim Abspielen wird das Audio über Al Quran Cloud / Islamic Network gestreamt. Dabei erhält der Anbieter technisch deine IP-Adresse.</li>
+<li><b>Routen:</b> Nur wenn du eine Route zu einer Moschee öffnest, wird die Zieladresse an Apple Karten oder Google Maps übergeben.</li>
+</ul>
+<p>Rechtsgrundlage ist die Bereitstellung der von dir genutzten Funktion (Art. 6 Abs. 1 lit. b DSGVO). Diese Anbieter können Daten auch außerhalb der EU verarbeiten.</p>""")
+    else:
+        parts.append("<p>Trainingsplan, absolvierte Einheiten, Fortschritt und Einstellungen werden nur lokal auf deinem iPhone gespeichert. Es gibt kein Konto, keine Werbung, keine Analyse- oder Tracking-Dienste, und es werden keine Gesundheitsdaten an uns oder Dritte übertragen. Wenn du die App löschst, werden diese Daten entfernt.</p>")
+        if a["slug"] == "pilates-zuhause":
+            parts.append("<p>Wenn du Trainings-Erinnerungen aktivierst, plant die App lokale Mitteilungen auf deinem iPhone. Dafür fragt iOS nach deiner Erlaubnis. Es wird nichts an einen Server gesendet.</p><p>Käufe der App selbst wickelt Apple ab. Wir erhalten keine Zahlungsdaten.</p>")
+    if a["iap"]:
+        parts.append(iap_section(n, a["rc"]))
+    if a["ads"]:
+        parts.append(ads_section(n))
+    parts.append(a["extra"])
+    parts.append("<h2>Kein Verkauf von Daten</h2><p>Wir verkaufen keine personenbezogenen Daten und erstellen keine Nutzerprofile.</p>")
+    parts.append(RECHTE)
+    parts.append("""<h2 lang="en">Summary in English</h2><p lang="en">""" + html.escape(n) +
+                 " requires no account; app data stays on your device." +
+                 (" Purchases are processed by Apple" + (" and verified via RevenueCat" if a["rc"] else "") + "." if a["iap"] else "") +
+                 (" Optional rewarded ads (Google AdMob) are shown only to users who state they are 18+, only after consent (Google UMP in the EEA/UK/CH) and only non-personalized." if a["ads"] else " No ads, no analytics, no tracking.") +
+                 (" Location is optional and used only for prayer times and qibla; prayer times may be fetched from AlAdhan and Quran audio streamed from Al Quran Cloud." if a["kind"] == "deen" else "") +
+                 f" Contact: {MAIL}.</p>")
+    page(f"{a['slug']}-datenschutz.html", f"Datenschutz – {n}", "\n".join(parts))
+
+def support(a):
+    n = a["name"]; slug = a["slug"]
+    faq = []
+    if a["iap"]:
+        faq.append(("Wie stelle ich Käufe wieder her?", "Öffne im Spiel den Shop und tippe auf „Käufe wiederherstellen“. Verwende dieselbe Apple-ID wie beim Kauf. Falls es nicht klappt, schick uns Produktname und Datum des Kaufs, aber niemals Passwörter oder Zahlungsdaten."))
+        faq.append(("Wie bekomme ich eine Rückerstattung?", "Rückerstattungen wickelt Apple ab: reportaproblem.apple.com."))
+    if a["ads"]:
+        faq.append(("Muss ich Werbung ansehen?", "Nein. Werbung gibt es nur als freiwilliges Belohnungs-Video, nur ab 18 Jahren und nur nach deiner Einwilligung. Deine Auswahl änderst du im Spiel unter „Datenschutz-Einstellungen“."))
+    if a["kind"] == "game":
+        faq.append(("Wo wird mein Spielstand gespeichert?", "Lokal auf deinem iPhone. Wenn du die App löschst, geht der Spielstand verloren."))
+    if a["kind"] == "deen":
+        faq.append(("Die Gebetszeiten stimmen nicht?", "Prüfe in den Einstellungen Stadt bzw. Standort und Berechnungsmethode. Lokale Moscheen veröffentlichen teils eigene Zeiten. Im Zweifel gilt der Kalender deiner Moschee."))
+        faq.append(("Brauche ich die Standortfreigabe?", "Nein. Du kannst deine Stadt auch manuell wählen."))
+    if a["kind"] == "fit":
+        faq.append(("Ist die App für mich geeignet?", "Die Übungen ersetzen keine ärztliche Beratung. Bei Schmerzen, Verletzungen, Schwangerschaft oder Vorerkrankungen sprich bitte vorher mit einer Ärztin oder einem Arzt und brich eine Übung ab, wenn sie unangenehm wird."))
+        faq.append(("Wo werden meine Trainingsdaten gespeichert?", "Nur lokal auf deinem iPhone."))
+    faq.append(("Wie lösche ich meine Daten?", "Alle App-Daten liegen auf deinem Gerät. Lösche die App, dann sind sie entfernt. Ein Konto, das gelöscht werden müsste, gibt es nicht."))
+    faq.append(("Ich habe einen Fehler gefunden.", f"Schreib uns an {MAIL} mit Gerätemodell, iOS-Version, App-Version und einer kurzen Beschreibung. Ein Screenshot hilft, entferne darauf bitte persönliche Daten."))
+    body = [f"<h1>{html.escape(n)} – Support</h1>", f'<p class="lead">{html.escape(a["desc"])}</p>',
+            f'<div class="card"><b>Kontakt</b><br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a><br>Wir antworten in der Regel innerhalb von 2–3 Werktagen.</div>',
+            f'<p><a href="{slug}-datenschutz.html">Datenschutzerklärung von {html.escape(n)}</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a></p>',
+            "<h2>Häufige Fragen</h2>"]
+    for q, ans in faq:
+        body.append(f"<h3>{html.escape(q)}</h3><p>{html.escape(ans)}</p>")
+    body.append(f'<h2 lang="en">Support in English</h2><p lang="en">Questions, bugs or purchase issues: write to <a href="mailto:{MAIL}">{MAIL}</a>. ' +
+                ("Restore purchases in the in-game shop with the same Apple ID. Refunds are handled by Apple at reportaproblem.apple.com. " if a["iap"] else "") +
+                f'All app data is stored on your device; deleting the app deletes it. <a href="{slug}-datenschutz.html">Privacy policy</a>.</p>')
+    page(f"{slug}.html", f"{n} – Support", "\n".join(body))
+
+def index():
+    items = "".join(f'<li><b>{html.escape(a["name"])}</b><span>{html.escape(a["desc"])}</span><br><a href="{a["slug"]}.html">Support</a> · <a href="{a["slug"]}-datenschutz.html">Datenschutz</a></li>' for a in APPS)
+    body = f"""<h1>{BRAND}</h1><p class="lead">Spiele und Apps für iPhone von {OWNER} aus Wien.</p>
+<h2 id="apps">Unsere Apps</h2><ul class="apps">{items}</ul>
+<h2>Kontakt</h2><p>Fragen, Fehlerberichte oder Feedback: <a href="mailto:{MAIL}">{MAIL}</a></p>"""
+    page("index.html", BRAND, body)
+
+def impressum():
+    body = f"""<h1>Impressum</h1><p class="stand">Angaben gemäß § 5 ECG und § 25 MedienG</p>
+<div class="card"><b>{OWNER}</b><br>Geschäftsbezeichnung: {BRAND}<br>{ADDR}<br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></div>
+<table>
+<tr><th>Unternehmensgegenstand</th><td>Entwicklung und Vertrieb von Apps und Spielen; Handelsgewerbe (ausgenommen reglementierte Handelsgewerbe)</td></tr>
+<tr><th>GISA-Zahl</th><td>40057583</td></tr>
+<tr><th>Gewerbebehörde</th><td>Magistratisches Bezirksamt für den 15. Bezirk, Wien</td></tr>
+<tr><th>Kammer</th><td>Mitglied der Wirtschaftskammer Wien</td></tr>
+<tr><th>Rechtsvorschriften</th><td>Gewerbeordnung, abrufbar unter ris.bka.gv.at</td></tr>
+<tr><th>Umsatzsteuer</th><td>Kleinunternehmer gemäß § 6 Abs. 1 Z 27 UStG</td></tr>
+<tr><th>Blattlinie</th><td>Information über die Apps von {BRAND} sowie Support und Datenschutz.</td></tr>
+</table>
+<h2>Online-Streitbeilegung</h2><p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>"""
+    page("impressum.html", f"Impressum – {BRAND}", body)
+
+def agb():
+    body = f"""<h1>Nutzungsbedingungen (AGB)</h1><p class="stand">Stand: {STAND} · gelten für alle Apps von {BRAND}: """ + ", ".join(html.escape(a["name"]) for a in APPS) + f"""</p>
+<h2>1. Anbieter und Geltung</h2>
+<p>Anbieter der Apps ist {OWNER} ({BRAND}), {ADDR}, E-Mail <a href="mailto:{MAIL}">{MAIL}</a>. Für den Download und die Nutzung gelten vorrangig die Bedingungen von Apple, insbesondere der Standard-Lizenzvertrag für Apps (<a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple Standard EULA</a>). Diese Nutzungsbedingungen ergänzen ihn. Zwingende Verbraucherrechte bleiben unberührt.</p>
+<h2>2. Lizenz</h2>
+<p>Du erhältst ein einfaches, nicht übertragbares Recht, die App auf Apple-Geräten, die dir gehören oder die du kontrollierst, für private Zwecke zu nutzen. Es ist nicht erlaubt, die App zu verändern, zu dekompilieren, zu manipulieren oder Spielmechaniken durch Cheats oder Fremdsoftware zu umgehen.</p>
+<h2>3. Kauf, In-App-Käufe und Preise</h2>
+<p>Bezahl-Apps und In-App-Käufe kaufst du über den Apple App Store. Vertragspartner für die Zahlung ist Apple; es gelten Apples Zahlungs- und Erstattungsregeln. Preise werden dir vor dem Kauf im App Store angezeigt. In-App-Käufe sind digitale Inhalte (z. B. Spielwährung, Kollektionen oder Freischaltungen). Verbrauchbare Inhalte wie Spielwährung haben keinen Geldwert, können nicht in Geld umgetauscht oder übertragen werden und verfallen nicht durch Zeitablauf. Dauerhafte Freischaltungen kannst du über „Käufe wiederherstellen“ mit derselben Apple-ID erneut abrufen. Ein Abo wird nur angeboten, wenn Preis und Laufzeit vorher klar angezeigt werden; Abos verwaltest und kündigst du in den Einstellungen deiner Apple-ID.</p>
+<h2>4. Widerrufsrecht bei digitalen Inhalten</h2>
+<p>Bei digitalen Inhalten, die nicht auf einem körperlichen Datenträger geliefert werden, erlischt das Widerrufsrecht, wenn du ausdrücklich zugestimmt hast, dass die Lieferung vor Ablauf der Widerrufsfrist beginnt, und du bestätigt hast, dass du dadurch dein Widerrufsrecht verlierst. Diese Zustimmung erfolgt im Kaufvorgang von Apple. Erstattungen beantragst du bei Apple unter reportaproblem.apple.com.</p>
+<h2>5. Werbung</h2>
+<p>Manche Spiele enthalten freiwillige Belohnungs-Videos. Sie werden nur Erwachsenen und nur nach Einwilligung angezeigt. Ein Anspruch auf eine bestimmte Anzahl oder Verfügbarkeit von Belohnungen besteht nicht.</p>
+<h2>6. Gesundheitshinweis (Fitness-Apps)</h2>
+<p>Kraftstart und Pilates zuhause bieten allgemeine Trainingsinhalte und ersetzen keine ärztliche oder physiotherapeutische Beratung. Trainiere nur, wenn du gesund bist, und brich eine Übung bei Schmerzen ab. Bei Vorerkrankungen, Verletzungen oder Schwangerschaft sprich vor dem Training mit deiner Ärztin oder deinem Arzt.</p>
+<h2>7. Religiöse Inhalte (Deen Daily)</h2>
+<p>Gebetszeiten werden berechnet und können je nach Methode und Ort abweichen. Im Zweifel gelten die Zeiten deiner Moschee. Texte und Übersetzungen werden mit Quellenangabe bereitgestellt; Hinweise auf Fehler nehmen wir gern unter {MAIL} entgegen.</p>
+<h2>8. Verfügbarkeit und Änderungen</h2>
+<p>Wir entwickeln die Apps weiter und können Inhalte ändern, solange bereits bezahlte Funktionen nicht ohne Ausgleich wesentlich eingeschränkt werden. Online-Funktionen von Drittanbietern (z. B. Gebetszeiten-Dienst) können zeitweise nicht verfügbar sein.</p>
+<h2>9. Haftung</h2>
+<p>Wir haften unbeschränkt für Vorsatz und grobe Fahrlässigkeit sowie für Personenschäden. Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen, soweit gesetzlich zulässig. Die Gewährleistungsrechte für Verbraucher bleiben unberührt.</p>
+<h2>10. Recht und Gerichtsstand</h2>
+<p>Es gilt österreichisches Recht unter Ausschluss der Verweisungsnormen und des UN-Kaufrechts. Wenn du Verbraucher bist, bleiben die zwingenden Schutzvorschriften des Staates, in dem du lebst, anwendbar.</p>
+<h2 lang="en">Summary in English</h2><p lang="en">These terms supplement Apple's Standard EULA. Purchases are processed by Apple; consumable in-game currency has no cash value. Rewarded ads are optional, 18+ only and consent-based. Fitness content is not medical advice. Austrian law applies without limiting mandatory consumer protection in your country. Contact: {MAIL}.</p>"""
+    page("nutzungsbedingungen.html", f"Nutzungsbedingungen – {BRAND}", body)
+
+if __name__ == "__main__":
+    for a in APPS:
+        privacy(a); support(a)
+    index(); impressum(); agb()
+    open(os.path.join(OUT, ".nojekyll"), "w").write("")
+    print("\n".join(sorted(os.listdir(OUT))))
