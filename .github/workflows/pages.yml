@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Seiten erzeugen
         run: python3 gen.py
+      - name: app-ads.txt fuer AdMob
+        run: echo "google.com, pub-9617777138253911, DIRECT, f08c47fec0942fa0" > out/app-ads.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
