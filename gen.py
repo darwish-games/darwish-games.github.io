@@ -114,7 +114,7 @@ OFFLINE_APPS = [
 
 def privacy(a):
     n = a["name"]
-    stand = "21. Dezember 2026" if a["kind"] == "offline" else STAND
+    stand = "21. Dezember 2026" if a["kind"] == "offline" or a["slug"] == "pilates-zuhause" else STAND
     parts = [f"<h1>Datenschutzerklärung – {html.escape(n)}</h1>",
              f'<p class="stand">Stand: {stand}</p>',
              f'<p class="lead">Kurz gesagt: {html.escape(n)} braucht kein Konto, und deine Daten aus der App bleiben auf deinem Gerät.' +
@@ -141,7 +141,8 @@ def privacy(a):
     else:
         parts.append("<p>Trainingsplan, absolvierte Einheiten, Fortschritt und Einstellungen werden nur lokal auf deinem iPhone gespeichert. Es gibt kein Konto, keine Werbung, keine Analyse- oder Tracking-Dienste, und es werden keine Gesundheitsdaten an uns oder Dritte übertragen. Wenn du die App löschst, werden diese Daten entfernt.</p>")
         if a["slug"] == "pilates-zuhause":
-            parts.append("<p>Wenn du Trainings-Erinnerungen aktivierst, plant die App lokale Mitteilungen auf deinem iPhone. Dafür fragt iOS nach deiner Erlaubnis. Es wird nichts an einen Server gesendet.</p><p>Käufe der App selbst wickelt Apple ab. Wir erhalten keine Zahlungsdaten.</p>")
+            parts[-1]=parts[-1].replace("auf deinem iPhone", "auf deinem iPhone oder iPad").replace("Es gibt kein Konto", "Es gibt kein separates App-Konto")
+            parts.append('<h2>Abonnement und Kaufprüfung</h2><p>Apple verarbeitet den Abschluss, die Verlängerung und die Wiederherstellung des Abonnements über deinen Apple Account. Die App prüft die von Apple signierten Kaufnachweise mit StoreKit auf deinem Gerät, um den Zugang zum Training freizuschalten. Wir erhalten keine Zahlungsdaten. Wenn du die App löschst, bleibt ein laufendes Abonnement bestehen. <a href="https://support.apple.com/de-at/118428">Abo bei Apple verwalten oder kündigen</a>.</p>')
     if a["iap"]:
         parts.append(iap_section(n, a["rc"]))
     if a["ads"]:
@@ -150,7 +151,7 @@ def privacy(a):
     parts.append("<h2>Kein Verkauf von Daten</h2><p>Wir verkaufen keine personenbezogenen Daten und erstellen keine Nutzerprofile.</p>")
     parts.append(RECHTE)
     parts.append("""<h2 lang="en">Summary in English</h2><p lang="en">""" + html.escape(n) +
-                 " requires no account; app data stays on your device." +
+                 (" keeps training data on your device. No separate app account is needed. Apple handles subscription payments and restores. The app checks signed transactions on your device. We do not receive your payment details." if a["slug"] == "pilates-zuhause" else " requires no account; app data stays on your device.") +
                  (" Purchases are processed by Apple" + (" and verified via RevenueCat" if a["rc"] else "") + "." if a["iap"] else "") +
                  (" Optional rewarded ads (Google AdMob) are shown only to users who state they are 18+, only after consent (Google UMP in the EEA/UK/CH) and only non-personalized." if a["ads"] else " No ads, no analytics, no tracking.") +
                  (" Location is optional and used only for prayer times and qibla; prayer times may be fetched from AlAdhan and Quran audio streamed from Al Quran Cloud." if a["kind"] == "deen" else "") +
@@ -173,6 +174,13 @@ def support(a):
     if a["kind"] == "fit":
         faq.append(("Ist die App für mich geeignet?", "Die Übungen ersetzen keine ärztliche Beratung. Bei Schmerzen, Verletzungen, Schwangerschaft oder Vorerkrankungen sprich bitte vorher mit einer Ärztin oder einem Arzt und brich eine Übung ab, wenn sie unangenehm wird."))
         faq.append(("Wo werden meine Trainingsdaten gespeichert?", "Nur lokal auf deinem iPhone."))
+    if slug == "pilates-zuhause":
+        faq[-1] = ("Wo werden meine Trainingsdaten gespeichert?", "Deine Trainingsdaten bleiben auf deinem iPhone oder iPad. Sichere wichtige Einträge vor dem Löschen der App.")
+        faq.extend([
+            ("Wie funktioniert die Gratiswoche?", "Wenn du für das Einführungsangebot berechtigt bist, kannst du beim Abschluss des Monats- oder Jahresabos sieben Tage kostenlos trainieren. Die Gratiswoche ist einmal pro Abo-Gruppe erhältlich. Den für dich geltenden Preis und die Laufzeit zeigt Apple vor der Bestätigung an."),
+            ("Was passiert nach der Gratiswoche?", "Dein Abo verlängert sich automatisch zum gewählten Monats- oder Jahrespreis, bis du kündigst. Apple berechnet das Jahresabo für das ganze Jahr auf einmal."),
+            ("Wie kündige ich?", "Öffne auf deinem Gerät die Einstellungen, tippe auf deinen Namen und dann auf „Abonnements“. Wähle Pilates zuhause und kündige dort. Wenn du keine Verlängerung möchtest, kündige mindestens 24 Stunden vor Ablauf der Testphase. Das Löschen der App beendet das Abo nicht."),
+            ("Wie erhalte ich meinen Zugang zurück?", "Nutze denselben Apple Account wie beim Abschluss und tippe in der Tarifansicht auf „Käufe wiederherstellen“. Deine lokal gespeicherten Trainingsdaten lassen sich damit nicht wiederherstellen.")])
     faq.append(("Wie lösche ich meine Daten?", "Alle App-Daten liegen auf deinem Gerät. Lösche die App, dann sind sie entfernt. Ein Konto, das gelöscht werden müsste, gibt es nicht."))
     faq.append(("Ich habe einen Fehler gefunden.", f"Schreib uns an {MAIL} mit Gerätemodell, iOS-Version, App-Version und einer kurzen Beschreibung. Ein Screenshot hilft, entferne darauf bitte persönliche Daten."))
     body = [f"<h1>{html.escape(n)} – Support</h1>", f'<p class="lead">{html.escape(a["desc"])}</p>',
@@ -183,6 +191,7 @@ def support(a):
         body.append(f"<h3>{html.escape(q)}</h3><p>{html.escape(ans)}</p>")
     body.append(f'<h2 lang="en">Support in English</h2><p lang="en">Questions, bugs or purchase issues: write to <a href="mailto:{MAIL}">{MAIL}</a>. ' +
                 ("Restore purchases in the in-game shop with the same Apple ID. Refunds are handled by Apple at reportaproblem.apple.com. " if a["iap"] else "") +
+                ("Eligible subscribers can try one week free across both plans. Apple renews your plan monthly or yearly unless cancelled. To avoid a charge, cancel at least 24 hours before the trial ends in Settings under your name and Subscriptions. Removing the app does not cancel the plan. To restore access, use Restore purchases with the original Apple Account. " if slug == "pilates-zuhause" else "") +
                 f'All app data is stored on your device; deleting the app deletes it. <a href="{slug}-datenschutz.html">Privacy policy</a>.</p>')
     page(f"{slug}.html", f"{n} – Support", "\n".join(body))
 
