@@ -95,16 +95,38 @@ APPS = [
       desc="Pilates-Workouts für zuhause mit einer animierten 3D-Trainerin.", extra=""),
 ]
 
+OFFLINE_APPS = [
+ dict(slug="goldfront", name="Goldfront", kind="offline", ads=False, iap=False, rc=False,
+      desc="Echtzeitstrategie im Querformat. Sichere Goldadern, schicke Truppen an die Front und verteidige deine Festung in drei Epochen.",
+      local_data="Kartenauswahl, Aussehen deiner Einheiten, Ton, absolvierte Aufgaben und Spielstatistiken",
+      faq=[("Wie beginne ich eine Schlacht?", "Dreh das iPhone ins Querformat und wähle Goldtal und Leicht. Bilde einen Gräber und einen Krieger aus. Ziehe das Schlachtfeld zur Seite oder tippe auf die Minikarte."),
+           ("Warum versiegt das Gold?", "Jede Ader hat einen festen Vorrat. Ist sie erschöpft, muss der Gräber eine andere Ader finden. Mit dem nächsten Außenposten verkürzt du den Weg."),
+           ("Wie erteile ich Frontbefehle?", "Tippe im Modus Frontbefehle auf die Aufgabe unter der Minikarte. Das Spiel pausiert, bis du dich entschieden hast. Im klassischen Modus stehen keine Befehle zur Verfügung.")],
+      extra=""),
+ dict(slug="tierschach", name="Tierschach 3D", kind="offline", ads=False, iap=False, rc=False,
+      desc="Lerne das Brettspiel Dou Shou Qi in 3D. Spiele gegen den Computer oder zu zweit an einem Gerät und übe mit Lektionen und Rätseln.",
+      local_data="Sprache, Spielstatistiken, Einstellungen, bearbeitete Aufgaben, die letzte Partie und Lernfortschritt",
+      faq=[("Wie wechsle ich die Sprache?", "Tippe im Startmenü auf die Weltkugel und wähle Deutsch. Für den ersten Zug wählst du ein Tier und danach eines der markierten Zielfelder."),
+           ("Wann dürfen Löwe und Tiger springen?", "Beide springen in gerader Linie über den Fluss. Steht eine Ratte im Wasser auf der Sprunglinie, ist der Sprung versperrt."),
+           ("Was bedeuten die täglichen Grenzen?", "Du kannst pro Tag drei neue Lektionen und drei neue Übungsrätsel beginnen. Dazu kommen fünf Tagesrätsel. Abgeschlossene Aufgaben kannst du wiederholen. Partien sind auf jeder Spielstufe unbegrenzt.")],
+      extra=""),
+]
+
 def privacy(a):
     n = a["name"]
+    stand = "21. Dezember 2026" if a["kind"] == "offline" else STAND
     parts = [f"<h1>Datenschutzerklärung – {html.escape(n)}</h1>",
-             f'<p class="stand">Stand: {STAND}</p>',
+             f'<p class="stand">Stand: {stand}</p>',
              f'<p class="lead">Kurz gesagt: {html.escape(n)} braucht kein Konto, und deine Daten aus der App bleiben auf deinem Gerät.' +
              (" Werbung gibt es nur freiwillig und nur nach Einwilligung." if a["ads"] else " Es gibt keine Werbung und kein Tracking.") + "</p>",
              VERANTWORTLICH,
              "<h2>2. Daten auf deinem Gerät</h2>"]
     if a["kind"] == "game":
         parts.append("<p>Spielstand, Fortschritt, freigeschaltete Inhalte, Einstellungen (z. B. Lautstärke) und die gewählte Altersgruppe werden nur lokal auf deinem iPhone gespeichert. Wir haben keinen Zugriff darauf. Wenn du die App löschst, werden diese Daten entfernt.</p>")
+    elif a["kind"] == "offline":
+        parts.append(f'<p>Die Einzel-App funktioniert offline. {html.escape(a["local_data"])} werden auf deinem Gerät gespeichert. Deine bisherigen Ergebnisse können lokal für freiwillige Übungsvorschläge verwendet werden. Du kannst diese Vorschläge ignorieren. Wenn du die App samt ihren Daten löschst, wird auch dein lokaler Fortschritt entfernt.</p>')
+        parts.append("<h2>3. Ton und freiwillige Einführung</h2><p>Die Einführung kann übersprungen werden. Für die Sprachausgabe werden nur vom System als lokal gemeldete Stimmen angesprochen. Es gibt keine Sprachaufnahme und die App benötigt keinen Zugriff auf das Mikrofon.</p>")
+        parts.append("<h2>4. Testversion</h2><p>Bei einer Installation über TestFlight verarbeitet Apple Informationen zum Testbetrieb. Apple kann zum Beispiel Angaben zu Installationen und Abstürzen sowie freiwillig eingereichtes Feedback an Entwickler weitergeben. <a href='https://testflight.apple.com/'>Hinweise von Apple zu TestFlight</a></p>")
     elif a["kind"] == "deen":
         parts.append("<p>Einstellungen, gewählte Stadt oder Moschee, Lesezeichen, Fortschritt, Dhikr-Zähler, Erinnerungen und zwischengespeicherte Gebetszeiten werden nur lokal auf deinem iPhone gespeichert. Es gibt kein Konto, keine Werbung, keine Analyse- oder Tracking-Dienste. Wenn du die App löschst, werden diese Daten entfernt.</p>")
         parts.append("""<h2>3. Standort (optional)</h2>
@@ -137,7 +159,7 @@ def privacy(a):
 
 def support(a):
     n = a["name"]; slug = a["slug"]
-    faq = []
+    faq = list(a.get("faq", []))
     if a["iap"]:
         faq.append(("Wie stelle ich Käufe wieder her?", "Öffne im Spiel den Shop und tippe auf „Käufe wiederherstellen“. Verwende dieselbe Apple-ID wie beim Kauf. Falls es nicht klappt, schick uns Produktname und Datum des Kaufs, aber niemals Passwörter oder Zahlungsdaten."))
         faq.append(("Wie bekomme ich eine Rückerstattung?", "Rückerstattungen wickelt Apple ab: reportaproblem.apple.com."))
@@ -165,7 +187,7 @@ def support(a):
     page(f"{slug}.html", f"{n} – Support", "\n".join(body))
 
 def index():
-    items = "".join(f'<li><b>{html.escape(a["name"])}</b><span>{html.escape(a["desc"])}</span><br><a href="{a["slug"]}.html">Support</a> · <a href="{a["slug"]}-datenschutz.html">Datenschutz</a></li>' for a in APPS)
+    items = "".join(f'<li><b>{html.escape(a["name"])}</b><span>{html.escape(a["desc"])}</span><br><a href="{a["slug"]}.html">Support</a> · <a href="{a["slug"]}-datenschutz.html">Datenschutz</a></li>' for a in APPS + OFFLINE_APPS)
     body = f"""<h1>{BRAND}</h1><p class="lead">Spiele und Apps für iPhone von {OWNER} aus Wien.</p>
 <h2 id="apps">Unsere Apps</h2><ul class="apps">{items}</ul>
 <h2>Kontakt</h2><p>Fragen, Fehlerberichte oder Feedback: <a href="mailto:{MAIL}">{MAIL}</a></p>"""
@@ -212,7 +234,7 @@ def agb():
     page("nutzungsbedingungen.html", f"Nutzungsbedingungen – {BRAND}", body)
 
 if __name__ == "__main__":
-    for a in APPS:
+    for a in APPS + OFFLINE_APPS:
         privacy(a); support(a)
     index(); impressum(); agb()
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
