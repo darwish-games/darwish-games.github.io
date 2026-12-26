@@ -197,6 +197,7 @@ def support(a):
 
 def index():
     items = "".join(f'<li><b>{html.escape(a["name"])}</b><span>{html.escape(a["desc"])}</span><br><a href="{a["slug"]}.html">Support</a> · <a href="{a["slug"]}-datenschutz.html">Datenschutz</a></li>' for a in APPS + OFFLINE_APPS)
+    items = '<li><b>Grandma Rose</b><span>Gentle chair exercises for older adults.</span><br><a href="grandma-rose.html">Help</a> · <a href="grandma-rose-privacy.html">Privacy</a></li>' + items
     body = f"""<h1>{BRAND}</h1><p class="lead">Spiele und Apps für iPhone von {OWNER} aus Wien.</p>
 <h2 id="apps">Unsere Apps</h2><ul class="apps">{items}</ul>
 <h2>Kontakt</h2><p>Fragen, Fehlerberichte oder Feedback: <a href="mailto:{MAIL}">{MAIL}</a></p>"""
@@ -242,9 +243,47 @@ def agb():
 <h2 lang="en">Summary in English</h2><p lang="en">These terms supplement Apple's Standard EULA. Purchases are processed by Apple; consumable in-game currency has no cash value. Rewarded ads are optional, 18+ only and consent-based. Fitness content is not medical advice. Austrian law applies without limiting mandatory consumer protection in your country. Contact: {MAIL}.</p>"""
     page("nutzungsbedingungen.html", f"Nutzungsbedingungen – {BRAND}", body)
 
+def grandma():
+    """Grandma Rose / Oma Rosi: zweisprachig, Englisch zuerst"""
+    n = "Grandma Rose"
+    kontakt = f'<div class="card"><b>{OWNER}</b> ({BRAND})<br>{ADDR}<br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></div>'
+    p = f"""<div lang="en"><h1>Privacy Policy: {n}</h1><p class="stand">Last updated: December 26, 2026 · <a href="#de">Deutsch</a></p>
+<p class="lead">In short: no account, no ads, no tracking. Your data stays on your device.</p>
+<h2>1. Who is responsible</h2>{kontakt}
+<h2>2. Data on your device</h2><p>Your answers to the questions at the start (for example your age group and what to go easy on), your workouts, your stand-up counter and your settings are stored only on your device. We have no server and cannot see this data. If you delete the app, this data is removed. If you have a device backup, it may contain this data.</p>
+<h2>3. Voice</h2><p>Instructions are read aloud with the voices built into your device. The app makes no recordings and does not use the microphone or camera.</p>
+<h2>4. Purchases</h2><p>Subscriptions and one-time purchases are handled by Apple. The app checks the purchase records signed by Apple with StoreKit on your device to unlock the exercises. We do not receive your payment details. In App Store Connect, Apple shows us sales reports without your name. See <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>.</p>
+<h2>5. Sharing with your family</h2><p>When you tap "Tell my family", your device's share menu opens. Only you decide whether and to whom the text is sent.</p>
+<h2>6. Email and website</h2><p>If you write to us, we use your message only to answer it. This website is hosted by GitHub Pages (GitHub, Inc., USA), which processes technical data such as your IP address to deliver the page. We set no cookies here.</p>
+<h2>7. Your rights</h2><p>You can ask us for access, correction or deletion of personal data we hold, such as emails. If you live in the EU, you can also complain to a data protection authority, in Austria: <a href="https://www.dsb.gv.at/">dsb.gv.at</a>.</p>
+<h2>8. Children</h2><p>The app is made for adults and does not knowingly collect data from children.</p></div>
+<hr><div id="de"><h1>Datenschutzerklärung: Fit im Sitzen: Oma Rosi</h1><p class="stand">Stand: 26. Dezember 2026</p>
+<p class="lead">Kurz gesagt: kein Konto, keine Werbung, kein Tracking. Ihre Daten bleiben auf Ihrem Gerät.</p>
+<h2>1. Verantwortlicher</h2>{kontakt}
+<h2>2. Daten auf Ihrem Gerät</h2><p>Ihre Antworten auf die Fragen zu Beginn (zum Beispiel Altersgruppe und was geschont werden soll), Ihre Übungstage, Ihr Aufsteh-Zähler und Ihre Einstellungen werden nur auf Ihrem Gerät gespeichert. Wir haben keinen Server und können diese Daten nicht sehen. Wenn Sie die App löschen, werden sie entfernt. Eine Sicherung Ihres Geräts kann sie enthalten.</p>
+<h2>3. Sprachansage</h2><p>Die Anleitung wird mit den Stimmen Ihres Geräts vorgelesen. Die App nimmt nichts auf und nutzt weder Mikrofon noch Kamera.</p>
+<h2>4. Käufe</h2><p>Abos und Einmalkäufe wickelt Apple ab. Die App prüft die von Apple signierten Kaufnachweise mit StoreKit auf Ihrem Gerät, um die Übungen freizuschalten. Wir erhalten keine Zahlungsdaten. Apple zeigt uns Verkaufsberichte ohne Ihren Namen. Siehe <a href="https://www.apple.com/legal/privacy/">Datenschutz bei Apple</a>.</p>
+<h2>5. Teilen mit der Familie</h2><p>Wenn Sie auf „Meiner Familie erzählen“ tippen, öffnet sich das Teilen-Menü Ihres Geräts. Nur Sie entscheiden, ob und an wen der Text geht.</p>
+{RECHTE}</div>"""
+    page("grandma-rose-privacy.html", f"Privacy Policy – {n}", p)
+    q = f"""<div lang="en"><h1>{n}: Help</h1><p class="lead">Gentle chair exercises, a few minutes a day.</p>
+<div class="card"><b>Contact</b><br>Email: <a href="mailto:{MAIL}">{MAIL}</a></div><p><a href="grandma-rose-privacy.html">Privacy policy</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (EULA)</a> · <a href="#de">Deutsch</a></p>
+<h3>How do the 7 free days work?</h3><p>All exercises are open for 7 days after you start. No subscription begins and nothing is charged. After that you choose a yearly plan, a monthly plan or a one-time purchase. Without a purchase, the exercises are locked.</p>
+<h3>How do I cancel?</h3><p>On your iPhone, open Settings, tap your name, then Subscriptions, then {n}. Cancel at least 24 hours before the renewal date. Deleting the app does not cancel a subscription.</p>
+<h3>I have a new iPhone. How do I get my access back?</h3><p>Install the app with the same Apple Account, open the purchase page and tap "Restore purchases". Your workout history is stored on the device and may not move with you.</p>
+<h3>How do I get a refund?</h3><p>Apple handles refunds: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p>
+<h3>Is the app right for me?</h3><p>The app is not a medical product and does not replace medical advice. Talk to your doctor before you begin, especially after surgery or if you have a health condition. Stop right away if you feel dizzy, have pain or trouble breathing.</p></div>
+<hr><div id="de"><h1>Fit im Sitzen: Oma Rosi – Hilfe</h1>
+<h3>Wie funktionieren die 7 Gratis-Tage?</h3><p>Nach dem Start sind 7 Tage lang alle Übungen offen. Es beginnt kein Abo und es wird nichts abgebucht. Danach wählen Sie Jahresabo, Monatsabo oder Einmalkauf. Ohne Kauf sind die Übungen gesperrt.</p>
+<h3>Wie kündige ich?</h3><p>Öffnen Sie auf dem iPhone die Einstellungen, tippen Sie auf Ihren Namen, dann auf „Abonnements“ und auf die App. Kündigen Sie mindestens 24 Stunden vor der Verlängerung. Das Löschen der App beendet das Abo nicht.</p>
+<h3>Ich habe ein neues iPhone.</h3><p>Laden Sie die App mit demselben Apple Account und tippen Sie auf der Kaufseite auf „Käufe wiederherstellen“.</p>
+<h3>Wie bekomme ich mein Geld zurück?</h3><p>Erstattungen wickelt Apple ab: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p>
+<h3>Ist die App für mich geeignet?</h3><p>Die App ist kein Medizinprodukt und ersetzt keinen ärztlichen Rat. Sprechen Sie vor Beginn mit Ihrer Ärztin oder Ihrem Arzt, besonders nach Operationen oder bei Erkrankungen. Hören Sie bei Schwindel, Schmerzen oder Atemnot sofort auf.</p></div>"""
+    page("grandma-rose.html", f"{n} – Help", q)
+
 if __name__ == "__main__":
     for a in APPS + OFFLINE_APPS:
         privacy(a); support(a)
-    index(); impressum(); agb()
+    index(); impressum(); agb(); grandma()
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     print("\n".join(sorted(os.listdir(OUT))))
