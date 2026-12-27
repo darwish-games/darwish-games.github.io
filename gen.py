@@ -122,6 +122,64 @@ MENU_BANNERS = {
     "pilates-zuhause": ("1", "401"),
 }
 
+# Keep the existing URLs and app directory intact. The two renamed apps have a
+# distinct ATT threshold in addition to the earlier banner-enabled test builds.
+FITNESS_UPDATES = {
+    "kraftstart": ("First Rep", "406"),
+    "pilates-zuhause": ("Mat Moves", "403"),
+}
+
+def fitness_scope(slug, lang):
+    new, build = FITNESS_UPDATES[slug]
+    old = MENU_BANNERS[slug][0]
+    mat = slug == "pilates-zuhause"
+    original = "Pilates zuhause" if mat else "Kraftstart"
+    if lang == "en":
+        where = ("only in the optional Studio preview before your first subscription. The purchase screen, trial, subscription and workouts remain ad-free."
+                 if mat else "only on the app’s home screen. Exercise guides, plans, workouts and progress remain ad-free.")
+        return (f"Version 1.0 of {original} (build {old}) has no ads. In the {new} 1.1 update, "
+                f"starting with build {build}, a non-personalized Google AdMob banner may appear {where} "
+                "The app requests a banner only if you allow tracking in iOS and Google’s consent service (UMP) allows an ad request. "
+                "Declining tracking does not limit any features or change your access.")
+    where = ("nur in der freiwilligen Studio-Vorschau vor dem ersten Abo erscheinen. Kaufseite, Testphase, Abo und Training bleiben werbefrei."
+             if mat else "nur auf der Startseite der App erscheinen. Anleitungen, Pläne, Training und Fortschrittsansicht bleiben werbefrei.")
+    return (f"Die Version {original} 1.0 (Build {old}) ist werbefrei. Im Update auf {new} 1.1 "
+            f"kann ab Build {build} ein nicht personalisiertes Banner von Google AdMob {where} "
+            "Die App fordert es nur an, wenn du Tracking in iOS erlaubst und Googles Einwilligungsdienst (UMP) die Anzeigenanfrage zulässt. "
+            "Eine Ablehnung schränkt keine Funktionen ein und ändert deinen Zugang nicht.")
+
+def fitness_choices(slug, lang):
+    mat = slug == "pilates-zuhause"
+    if lang == "en":
+        path = ("In the optional Studio preview, choose “Ad options and reporting”, then “Privacy choices”. The preview isn’t part of the ad-free training area."
+                if mat else "On the app’s home screen, tap “Privacy options” when available.")
+        return ("To withdraw tracking permission, open Settings → Privacy & Security → Tracking and turn off the app’s permission. "
+                "This stops new banner requests. Google’s privacy choices are separate. " + path +
+                " Opening these options yourself can contact Google UMP even without tracking permission. "
+                "Where Google offers a form, you can change or withdraw consent for future processing. "
+                "With iOS tracking still enabled, some choices may allow limited ads.")
+    path = ("Tippe in der freiwilligen Studio-Vorschau auf „Werbeoptionen und Anzeige melden“ und dann auf „Datenschutzauswahl“. Im werbefreien Trainingsbereich gibt es diese Vorschau nicht."
+            if mat else "Tippe auf der Startseite der App auf „Datenschutzoptionen“, falls die Schaltfläche angezeigt wird.")
+    return ("Du kannst die Tracking-Erlaubnis unter „Einstellungen“ → „Datenschutz & Sicherheit“ → „Tracking“ für diese App ausschalten. "
+            "Dann fordert die App keine neuen Banner an. Deine Auswahl bei Google ist davon getrennt. " + path +
+            " Wenn du diese Optionen selbst öffnest, kann sich Google UMP auch ohne Tracking-Erlaubnis mit Google verbinden. "
+            "Wenn Google ein Formular anbietet, kannst du dort deine Einwilligung für die Zukunft ändern oder widerrufen. "
+            "Bleibt Tracking in iOS erlaubt, können je nach Auswahl weiterhin eingeschränkte Anzeigen erscheinen.")
+
+def fitness_report(slug, lang):
+    mat = slug == "pilates-zuhause"
+    if lang == "en":
+        detail = ("The draft may include the app name and the AdMob response ID for that ad. This is not your device’s advertising ID."
+                  if mat else "The draft subject may include the app name and the banner placement ID.")
+        return ("Tap “Report an ad” or write to " + MAIL + ". " + detail +
+                " Review or edit the draft before sending it. Nothing is sent automatically. "
+                "Include the approximate time and a brief description. Leave out personal and health information.")
+    detail = ("Der Entwurf kann den App-Namen und die AdMob-Antwort-ID der Anzeige enthalten. Diese Kennung unterscheidet sich von der Werbe-ID deines Geräts."
+              if mat else "Der Betreff des Entwurfs kann den App-Namen und die Kennung des Anzeigenplatzes enthalten.")
+    return ("Tippe auf „Werbung melden“ oder schreibe an " + MAIL + ". " + detail +
+            " Du kannst den Entwurf vor dem Absenden prüfen und bearbeiten. Die App sendet nichts automatisch. "
+            "Nenne den ungefähren Zeitpunkt und beschreibe die Anzeige kurz. Bitte lass persönliche Angaben und Gesundheitsdaten weg.")
+
 def ad_scope(slug, lang="de"):
     """Match the installed iOS app, whether or not a particular ad loads."""
     if slug == "oakrush":
@@ -147,8 +205,38 @@ def ad_scope(slug, lang="de"):
     }.get(slug, "im Hauptmenü erscheinen. Während des Spiels gibt es keine Werbung.")
     return (f"Der iOS-Build {old} ist werbefrei. Ab Build {first} kann ein nicht personalisiertes Banner {where}")
 
+def fitness_details(slug, lang):
+    new, build = FITNESS_UPDATES[slug]
+    first = MENU_BANNERS[slug][1]
+    mat = slug == "pilates-zuhause"
+    choices = html.escape(fitness_choices(slug, lang))
+    report = html.escape(fitness_report(slug, lang)).replace(MAIL, f'<a href="mailto:{MAIL}">{MAIL}</a>')
+    if lang == "en":
+        diagnostics = ("Mat Moves disables the ad SDK’s crash reporting and automatic device location collection. An IP address may still indicate an approximate location."
+                       if mat else "Google may also process crash reports from the ad SDK.")
+        return f"""<section lang="en" id="ads-en"><h2>Ads and privacy choices in {new} 1.1</h2>
+<p>Earlier test versions (from build {first} up to but excluding build {build}) could show a banner in the same place. The iOS tracking permission described here is required from build {build}.</p>
+<p>If you decline App Tracking Transparency (ATT), or permission is restricted or unavailable, the app does not request ads. With permission, Google may use your device’s advertising identifier to measure ads across apps and websites. The app requests only non-personalized ads.</p>
+<p>Google UMP may contact Google before the first ad to check which privacy options apply and request consent where required. The app does not share health information, exercise selections or workout history for advertising.</p>
+<p>Google and the ad partners shown in the privacy options may process your IP address, approximate location, device and app identifiers, consent choices, ad views and taps, usage, performance and other diagnostics. {diagnostics} These data help serve, measure and bill for ads, limit how often they appear, diagnose errors and prevent fraud. Even non-personalized ads may involve reading or storing device identifiers.</p>
+<h3>Changing your choices</h3><p>{choices}</p>
+<p>Where required, consent is the basis for storing or reading information on your device and processing personal data. Google may process data outside your country, including in the US. See <a href="https://policies.google.com/technologies/partner-sites?hl=en">how Google uses data</a>, <a href="https://policies.google.com/technologies/retention?hl=en">retention periods</a> and <a href="https://policies.google.com/privacy/frameworks?hl=en">transfer safeguards</a>.</p>
+<h3>Reporting an ad is optional</h3><p>{report}</p></section>"""
+    diagnostics = ("Mat Moves schaltet die Absturzberichte des Werbe-SDK und dessen automatische Standortabfrage am Gerät aus. Aus der IP-Adresse lässt sich dennoch eine ungefähre Region ableiten."
+                   if mat else "Google kann auch Absturzberichte des Werbe-SDK verarbeiten.")
+    return f"""<section id="werbung"><h2>Werbung und Datenschutzoptionen in {new} 1.1</h2>
+<p>In früheren Testfassungen (ab Build {first}, vor Build {build}) konnte an derselben Stelle bereits ein Banner erscheinen. Die hier beschriebene Tracking-Freigabe in iOS ist ab Build {build} erforderlich.</p>
+<p>Lehnst du die iOS-Trackinganfrage (App Tracking Transparency, ATT) ab, ist die Erlaubnis eingeschränkt oder fehlt sie, fordert die App keine Werbung an. Mit deiner Erlaubnis kann Google die Werbe-ID deines Geräts verwenden, um die Wirkung von Werbung über Apps und Websites hinweg zu messen. Die App fordert ausschließlich nicht personalisierte Anzeigen an.</p>
+<p>Google UMP kann vor der ersten Anzeige eine Verbindung zu Google herstellen, um die nötigen Datenschutzoptionen zu bestimmen und gegebenenfalls deine Einwilligung einzuholen. Die App gibt weder Gesundheitsdaten noch deine Übungsauswahl oder deinen Trainingsverlauf für Werbezwecke weiter.</p>
+<p>Google und die in den Datenschutzoptionen genannten Werbepartner können IP-Adresse, ungefähren Standort, Geräte- und App-Kennungen, Datenschutzauswahl, angezeigte Werbung, Klicks, Nutzungs-, Leistungs- und weitere Diagnosedaten verarbeiten. {diagnostics} Diese Daten dienen der Auslieferung, Messung und Abrechnung von Anzeigen, der Begrenzung ihrer Häufigkeit, der Fehleranalyse und dem Schutz vor Betrug. Auch bei nicht personalisierten Anzeigen können Dienste Kennungen auf dem Gerät speichern oder auslesen.</p>
+<h3>Auswahl ändern oder widerrufen</h3><p>{choices}</p>
+<p>Soweit erforderlich, dient die Einwilligung als Grundlage für das Speichern oder Auslesen von Informationen auf dem Gerät. Für die damit verbundene Verarbeitung personenbezogener Daten gilt Art. 6 Abs. 1 lit. a DSGVO. Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland, kann Daten auch außerhalb des EWR verarbeiten, etwa in den USA. Google erläutert die <a href="https://policies.google.com/technologies/partner-sites?hl=de">Datennutzung</a>, die <a href="https://policies.google.com/technologies/retention?hl=de">Speicherdauer je nach Zweck</a> und die <a href="https://policies.google.com/privacy/frameworks?hl=de">Schutzmaßnahmen bei Übermittlungen</a>.</p>
+<h3>Freiwillige Werbemeldung</h3><p>{report}</p></section>"""
+
 def ad_details(slug, lang="de"):
     """Bilingual details applying only to the versions identified above."""
+    if slug in FITNESS_UPDATES:
+        return fitness_details(slug, lang)
     is_fitness = slug in {"kraftstart", "pilates-zuhause", "grandma-rose"}
     if lang == "en":
         exclusion = ("The app does not share answers about your health, exercises, workout history or fitness data for advertising."
@@ -174,13 +262,16 @@ def uses_versioned_ads(slug):
 def privacy(a):
     n = a["name"]
     slug = a["slug"]
+    if slug in FITNESS_UPDATES:
+        n = f"{FITNESS_UPDATES[slug][0]} ({n})"
+    scope = fitness_scope if slug in FITNESS_UPDATES else ad_scope
     versioned = uses_versioned_ads(slug)
     stand = "21. Dezember 2026" if a["kind"] == "offline" or a["slug"] == "pilates-zuhause" else STAND
     if versioned:
         stand = AD_NOTICE_DATE
     parts = [f"<h1>Datenschutzerklärung – {html.escape(n)}</h1>",
              f'<p class="stand">Stand: {stand}</p>',
-             (f'<p class="lead">{html.escape(n)} braucht kein separates App-Konto. {ad_scope(slug)}</p>'
+             (f'<p class="lead">{html.escape(n)} braucht kein separates App-Konto. {scope(slug, "de")}</p>'
               if versioned else
               f'<p class="lead">Kurz gesagt: {html.escape(n)} braucht kein Konto, und deine Daten aus der App bleiben auf deinem Gerät.' +
              (" Werbung gibt es nur freiwillig und nur nach Einwilligung." if a["ads"] else " Es gibt keine Werbung und kein Tracking.") + "</p>"),
@@ -225,7 +316,7 @@ def privacy(a):
                   " requires no app account. Progress is stored on your device." if versioned else
                   " requires no account; app data stays on your device.") +
                  (" Purchases are processed by Apple" + (" and verified via RevenueCat" if a["rc"] else "") + "." if a["iap"] else "") +
-                 (" " + ad_scope(slug, "en") if versioned else
+                 (" " + scope(slug, "en") if versioned else
                   " Optional rewarded ads (Google AdMob) are shown only to users who state they are 18+, only after consent (Google UMP in the EEA/UK/CH) and only non-personalized." if a["ads"] else " No ads, no analytics, no tracking.") +
                  (" Location is optional and used only for prayer times and qibla; prayer times may be fetched from AlAdhan and Quran audio streamed from Al Quran Cloud." if a["kind"] == "deen" else "") +
                  f" Contact: {MAIL}.</p>")
