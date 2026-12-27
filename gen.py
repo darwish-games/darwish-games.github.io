@@ -282,6 +282,7 @@ def support(a):
 def index():
     items = "".join(f'<li><b>{html.escape(a["name"])}</b><span>{html.escape(a["desc"])}</span><br><a href="{a["slug"]}.html">Support</a> · <a href="{a["slug"]}-datenschutz.html">Datenschutz</a></li>' for a in APPS + OFFLINE_APPS)
     items = '<li><b>Grandma Rose</b><span>Gentle chair exercises for older adults.</span><br><a href="grandma-rose.html">Help</a> · <a href="grandma-rose-privacy.html">Privacy</a></li>' + items
+    items = '<li><b>Miso Day</b><span>Dein Kalender mit einem kleinen Begleiter.</span><br><a href="miso-day/Support.html">Support</a> · <a href="miso-day/Privacy.html">Privacy</a></li>' + items
     body = f"""<h1>{BRAND}</h1><p class="lead">Spiele und Apps für iPhone von {OWNER} aus Wien.</p>
 <h2 id="apps">Unsere Apps</h2><ul class="apps">{items}</ul>
 <h2>Kontakt</h2><p>Fragen, Fehlerberichte oder Feedback: <a href="mailto:{MAIL}">{MAIL}</a></p>"""
@@ -367,9 +368,58 @@ def grandma():
 <h3>Ist die App für mich geeignet?</h3><p>Die App ist kein Medizinprodukt und ersetzt keinen ärztlichen Rat. Sprechen Sie vor Beginn mit Ihrer Ärztin oder Ihrem Arzt, besonders nach Operationen oder bei Erkrankungen. Hören Sie bei Schwindel, Schmerzen oder Atemnot sofort auf.</p></div>"""
     page("grandma-rose.html", f"{n} – Help", q)
 
+
+def miso_day():
+    folder = os.path.join(OUT, "miso-day")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "Privacy.html"), "w", encoding="utf-8") as file:
+        file.write("""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miso Day · Privacy policy</title>
+<style>body{margin:0 auto;padding:clamp(20px,6vw,72px);max-width:40rem;font:1.04rem/1.65 system-ui;color:#243b34;background:#fffcf3}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.4rem,9vw,4.2rem);margin:.35em 0}h2{font-size:1.6rem;margin:1.6em 0 .4em}p{margin:.65em 0}a{color:#1c5646;overflow-wrap:anywhere}header{border-bottom:1px solid #d5d9c9;padding-bottom:22px}small{color:#555c4a}</style></head>
+<body><header><strong>Miso Day for iPhone</strong><h1>Privacy policy</h1><small>Darwish Games · December 27, 2026</small></header>
+<main><h2>Your plans</h2><p>Miso Day is an iPhone planner by Darwish Games. You can use it without an account. Plans saved to Miso Day stay on your device and are available to its widgets. You can edit or delete them in the app. Your iPhone backup settings may include local app data. We do not run a server for your schedule, collect analytics in the app, sell your information or track you for advertising.</p>
+<h2>Calendar access</h2><p>Tapping Connect calendars requests Full Access from iOS so Miso can read your appointments and calculate free time. The first connection includes all calendars currently available on this iPhone, including any synced Google calendars. Tap the calendar count to hide sources or add newly configured ones. iOS handles the accounts. Miso never asks for calendar passwords.</p>
+<h2>Saving and disconnecting</h2><p>New plans default to Miso Day. Choosing a writable calendar and saving a plan, or saving an edit to a supported calendar event, writes to that calendar. Its provider may sync the change and share it with other calendar members. Miso stores your selection, preparation and travel times and completion status on your device. Disconnect calendars clears these calendar preferences and the widget copy without deleting source events. You can also revoke access in iPhone Settings. Reopen Miso so it detects the change.</p>
+<h2>Widgets and reminders</h2><p>Upcoming event titles and times can appear on your Home or Lock Screen and in notification previews. Miso shares a local copy of upcoming busy events with its calendar widget, covering the next three days and the first event after that. The widget stops relying on that copy after 48 hours. A refresh replaces the copy. Disconnecting removes it. iOS decides when widgets redraw. Open Miso after changes and at least every two days to refresh connected calendar alerts. Remove widgets and turn off alerts to limit visibility.</p>
+<h2>Chat and voice</h2><p>Calendar questions use calculations on this device. On supported devices, conversational replies use Apple’s on-device model. Chat turns stay in memory until cleared or the app process ends. Calendar results are excluded from model history. Dictation uses the microphone and on-device speech recognition only if you enable them. Miso does not save audio recordings. Spoken replies may be audible to others.</p>
+<h2>Wallpapers</h2><p>If you choose a photo, Miso stores a resized copy. You can separately allow a smaller copy for the Miso Solo widget. Switching to Valley or Miso only removes both app copies. Photos you export or share remain where you send them. If Premium ends, your photo stays stored locally but is hidden after access refreshes. Choose Miso only or Valley in Companion & wallpaper to remove it.</p>
+<h2>Premium purchases</h2><p>Apple processes payments and manages trials, renewals and cancellations. The app uses Apple’s StoreKit on your iPhone to check whether Premium is active. The app shares only the access deadline and artwork choice with its widgets for this purpose. It does not send calendar data to a billing server or receive your card details. Miso removes this local access record on the next app refresh after expiry. Apple retains purchase records under its own privacy policy.</p>
+<h2>Contact and deletion</h2><p>Deleting Miso Day removes its local app data from this iPhone. Separately saved calendar events, backups and exported images follow the rules of their respective services. If you email Darwish Games for support, we use the address and information you send to handle the request and keep it only as needed for support and legal obligations. Contact us to request access, correction or deletion of support correspondence. Please leave private event details out of your email.</p>
+<p><a href="mailto:darwishgamingsupport@gmail.com">darwishgamingsupport@gmail.com</a></p><p><a href="Support.html">Support</a> · <a href="https://darwish-games.github.io/impressum.html">Publisher</a> · <a href="https://www.apple.com/legal/privacy/">Apple privacy</a></p></main></body></html>
+""")
+    with open(os.path.join(folder, "Support.html"), "w", encoding="utf-8") as file:
+        file.write("""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miso Day · Support</title>
+<style>body{margin:0 auto;padding:clamp(20px,6vw,72px);max-width:40rem;font:1.04rem/1.65 system-ui;color:#243b34;background:#fffcf3}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.4rem,9vw,4.2rem);margin:.35em 0}h2{font-size:1.6rem;margin:1.6em 0 .4em}p{margin:.65em 0}a{color:#1c5646;overflow-wrap:anywhere}header{border-bottom:1px solid #d5d9c9;padding-bottom:22px}small{color:#555c4a}</style></head>
+<body>
+<header><strong>Miso Day for iPhone</strong><h1>How can we help?</h1><p>Get in touch with Darwish Games at <a href="mailto:darwishgamingsupport@gmail.com">darwishgamingsupport@gmail.com</a>. Include your iPhone model, iOS version and what happened. Please leave out private appointment details and passwords.</p></header>
+<main>
+<h2>How do I see my appointments?</h2>
+<p>Tap Calendar next to the chat field, then Connect calendars. Choose Full Access in the iPhone prompt. Your existing iPhone calendars appear automatically. Tap the calendar count to hide a calendar or show a newly added one.</p>
+<h2>Where is my Google calendar?</h2>
+<p>First check whether the events appear in Apple Calendar. If they’re missing, follow <a href="https://support.google.com/calendar/answer/99358?co=GENIE.Platform%3DiOS&amp;hl=en">Google’s iPhone setup instructions</a>. Return to Miso Day, tap the calendar count, refresh and select the new calendar.</p>
+<h2>Can I keep a plan just in Miso Day?</h2>
+<p>Yes. Leave Save to set to Miso Day. Choosing a writable shared calendar instead may make your plan visible to other people on that calendar.</p>
+<h2>Why does Miso say I should get ready early?</h2>
+<p>A 3 PM appointment with 20 minutes of travel and 10 minutes to get ready takes up time from 2:30 PM. Tap the plan to change those estimates. They stay in Miso.</p>
+<h2>Why do I need to reopen Miso?</h2>
+<p>Open Miso after changing events in another app and at least once every two days. The calendar widget and reminders use connected calendars for up to 48 hours after a refresh. iOS controls when widgets redraw.</p>
+<h2>How do I disconnect?</h2>
+<p>Tap the calendar count and choose Disconnect calendars. Source events stay in their calendars. To remove system access, change the Calendars permission for Miso Day in iPhone Settings.</p>
+<h2>What is included for free?</h2>
+<p>You can plan your day, connect iPhone calendars, check free time and use basic alerts and widgets for free. Miso Premium adds Day Planner, an extra heads-up, more animal companions and accessories, and photo wallpapers.</p>
+<h2>How do I restore or cancel Premium?</h2>
+<p>Open Settings in Miso Day, choose Miso Premium and tap Restore purchases using the Apple Account used to subscribe. To change or cancel your plan, choose Manage subscription or <a href="https://apps.apple.com/account/subscriptions">review your Apple subscriptions</a>. Removing the app does not cancel a subscription.</p>
+<p>The App Store shows the price and billing period before you confirm. Monthly and annual options renew automatically until canceled. When offered, the seven-day trial is available once per eligible Apple Account in the Miso Premium subscription group. Cancel at least 24 hours before the trial or current period ends to avoid the next charge. After Premium ends, your saved plans remain available.</p>
+<p><a href="Privacy.html">Privacy policy</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of use</a> · <a href="https://darwish-games.github.io/impressum.html">Publisher</a></p></main></body></html>
+""")
+
 if __name__ == "__main__":
     for a in APPS + OFFLINE_APPS:
         privacy(a); support(a)
     index(); impressum(); agb(); grandma()
+    miso_day()
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     print("\n".join(sorted(os.listdir(OUT))))
