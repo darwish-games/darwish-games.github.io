@@ -112,19 +112,84 @@ OFFLINE_APPS = [
       extra=""),
 ]
 
+# Mention earlier ad-free builds while the new versions are under review.
+AD_NOTICE_DATE = "27. Dezember 2026"
+MENU_BANNERS = {
+    "goldfront": ("301", "401"),
+    "tierschach": ("301", "401"),
+    "kraftstart": ("103", "403"),
+    "grandma-rose": ("103", "402"),
+    "pilates-zuhause": ("1", "401"),
+}
+
+def ad_scope(slug, lang="de"):
+    """Match the installed iOS app, whether or not a particular ad loads."""
+    if slug == "oakrush":
+        if lang == "en":
+            return ("iOS build 301 has no ads. In build 302, adults who confirm they are at least 18 and consent "
+                    "can choose to watch an AdMob video to revive a hero or claim a victory bonus. "
+                    "Videos start only when you tap the reward button.")
+        return ("Der iOS-Build 301 ist werbefrei. In Build 302 können Erwachsene nach Altersbestätigung "
+                "ab 18 Jahren und Einwilligung ein freiwilliges AdMob-Video für eine Wiederbelebung oder einen "
+                "Bonus nach einem Sieg ansehen. Die Videos starten erst nach dem Antippen.")
+    old, first = MENU_BANNERS[slug]
+    if lang == "en":
+        where = {
+            "grandma-rose": "on the Today screen during the seven free days, only if no prior purchase is found. Exercises, onboarding and the purchase screen remain ad-free, as does access by subscription or one-time unlock.",
+            "kraftstart": "on the home screen. Exercise instructions, training sessions and progress are ad-free.",
+            "pilates-zuhause": "in the optional Studio preview before a first subscription. The purchase screen, trial, subscription and all training sessions remain ad-free.",
+        }.get(slug, "in the main menu. Gameplay is ad-free.")
+        return (f"iOS build {old} has no ads. Starting with build {first}, a non-personalized banner may appear {where}")
+    where = {
+        "grandma-rose": "auf der Heute-Seite der sieben kostenlosen Tage erscheinen, sofern kein früherer Kauf vorliegt. Einführung, Übungen und Kaufseite bleiben werbefrei, ebenso die Nutzung mit Abo oder Einmalkauf.",
+        "kraftstart": "auf der Startseite erscheinen. Übungsanleitungen, Training und Fortschrittsansicht bleiben werbefrei.",
+        "pilates-zuhause": "vor dem ersten Abo in der freiwilligen Studio-Vorschau erscheinen. Kaufseite, Probeabo, bezahltes Abo und alle Trainingseinheiten bleiben werbefrei.",
+    }.get(slug, "im Hauptmenü erscheinen. Während des Spiels gibt es keine Werbung.")
+    return (f"Der iOS-Build {old} ist werbefrei. Ab Build {first} kann ein nicht personalisiertes Banner {where}")
+
+def ad_details(slug, lang="de"):
+    """Bilingual details applying only to the versions identified above."""
+    is_fitness = slug in {"kraftstart", "pilates-zuhause", "grandma-rose"}
+    if lang == "en":
+        exclusion = ("The app does not share answers about your health, exercises, workout history or fitness data for advertising."
+                     if is_fitness else "The app does not share your saved games or progress for advertising.")
+        return f"""<section lang="en" id="ads-en"><h2>Ads and privacy choices</h2>
+<p>These details apply only to ad-enabled versions. The app requests non-personalized ads through Google AdMob. {exclusion}</p>
+<p>The Google consent service (UMP) may contact Google to check which privacy choices are needed. When consent is required, the app provides a choice. You can reopen the privacy options in the app to change your decision. Withdrawal applies to future processing. Depending on your choices and region, limited ads may still appear.</p>
+<p>Google and the ad partners shown in the privacy options may process your IP address and approximate location, device and app identifiers, consent choices, ad views and taps, usage, performance and crash information. They use this information to serve, measure and bill for ads, limit how often they appear, diagnose errors and prevent fraud. Non-personalized ads can still involve storing or reading device identifiers.</p>
+<p>Where required, consent is the basis for storing or reading information on your device and processing personal data. Google may process data outside your country, including in the US. See <a href="https://policies.google.com/technologies/partner-sites?hl=en">how Google uses data</a>, <a href="https://policies.google.com/technologies/retention?hl=en">retention periods</a> and <a href="https://policies.google.com/privacy/frameworks?hl=en">transfer safeguards</a>.</p>
+<p>To report an inappropriate ad, email <a href="mailto:{MAIL}">{MAIL}</a> with the app name, approximate time and a brief description. Please leave out personal or health information.</p></section>"""
+    exclusion = ("Die App übermittelt für Werbezwecke keine Gesundheitsdaten, Antworten zu Übungen oder Trainingsverläufe."
+                 if is_fitness else "Die App gibt für Werbung keine Spielstände oder Lernfortschritte weiter.")
+    return f"""<section id="werbung"><h2>Werbung und Datenschutzoptionen</h2>
+<p>Diese Angaben gelten nur für Versionen mit Werbung. Die App fordert über Google AdMob nicht personalisierte Anzeigen an. {exclusion}</p>
+<p>Googles Dienst für die Einwilligung (UMP) kann bereits vor der ersten Anzeige eine Verbindung zu Google herstellen, um die erforderlichen Auswahlmöglichkeiten zu ermitteln. Wo eine Einwilligung erforderlich ist, fragt die App danach. Über die Datenschutzoptionen in der App lässt sich die Entscheidung für die Zukunft ändern oder widerrufen. Je nach Auswahl und Region können weiterhin eingeschränkte Anzeigen erscheinen.</p>
+<p>Google und die in den Datenschutzoptionen genannten Werbepartner können die IP-Adresse, den daraus abgeleiteten ungefähren Standort, Geräte- und App-Kennungen, die Datenschutzauswahl, angezeigte Werbung, Klicks, Nutzungs-, Leistungs- und Absturzdaten verarbeiten. Dies dient der Auslieferung, Messung und Abrechnung, der Begrenzung der Häufigkeit von Anzeigen, der Fehleranalyse und dem Schutz vor Betrug. Auch bei nicht personalisierten Anzeigen können Kennungen auf dem Gerät gespeichert oder ausgelesen werden.</p>
+<p>Soweit erforderlich, dient die Einwilligung als Grundlage für das Speichern oder Auslesen von Informationen auf dem Gerät. Für die damit verbundene Verarbeitung personenbezogener Daten gilt Art. 6 Abs. 1 lit. a DSGVO. Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland, kann Daten auch außerhalb des EWR verarbeiten, etwa in den USA. Google erläutert die <a href="https://policies.google.com/technologies/partner-sites?hl=de">Datennutzung</a>, die <a href="https://policies.google.com/technologies/retention?hl=de">Speicherdauer je nach Zweck</a> und die <a href="https://policies.google.com/privacy/frameworks?hl=de">Schutzmaßnahmen bei Übermittlungen</a>.</p>
+<p>Unpassende Werbung lässt sich per E-Mail an <a href="mailto:{MAIL}">{MAIL}</a> melden. Der App-Name, der ungefähre Zeitpunkt und eine kurze Beschreibung genügen. Bitte keine persönlichen Angaben oder Gesundheitsdaten mitschicken.</p></section>"""
+
+def uses_versioned_ads(slug):
+    return slug in MENU_BANNERS or slug == "oakrush"
+
 def privacy(a):
     n = a["name"]
+    slug = a["slug"]
+    versioned = uses_versioned_ads(slug)
     stand = "21. Dezember 2026" if a["kind"] == "offline" or a["slug"] == "pilates-zuhause" else STAND
+    if versioned:
+        stand = AD_NOTICE_DATE
     parts = [f"<h1>Datenschutzerklärung – {html.escape(n)}</h1>",
              f'<p class="stand">Stand: {stand}</p>',
-             f'<p class="lead">Kurz gesagt: {html.escape(n)} braucht kein Konto, und deine Daten aus der App bleiben auf deinem Gerät.' +
-             (" Werbung gibt es nur freiwillig und nur nach Einwilligung." if a["ads"] else " Es gibt keine Werbung und kein Tracking.") + "</p>",
+             (f'<p class="lead">{html.escape(n)} braucht kein separates App-Konto. {ad_scope(slug)}</p>'
+              if versioned else
+              f'<p class="lead">Kurz gesagt: {html.escape(n)} braucht kein Konto, und deine Daten aus der App bleiben auf deinem Gerät.' +
+             (" Werbung gibt es nur freiwillig und nur nach Einwilligung." if a["ads"] else " Es gibt keine Werbung und kein Tracking.") + "</p>"),
              VERANTWORTLICH,
              "<h2>2. Daten auf deinem Gerät</h2>"]
     if a["kind"] == "game":
         parts.append("<p>Spielstand, Fortschritt, freigeschaltete Inhalte, Einstellungen (z. B. Lautstärke) und die gewählte Altersgruppe werden nur lokal auf deinem iPhone gespeichert. Wir haben keinen Zugriff darauf. Wenn du die App löschst, werden diese Daten entfernt.</p>")
     elif a["kind"] == "offline":
-        parts.append(f'<p>Die Einzel-App funktioniert offline. {html.escape(a["local_data"])} werden auf deinem Gerät gespeichert. Deine bisherigen Ergebnisse können lokal für freiwillige Übungsvorschläge verwendet werden. Du kannst diese Vorschläge ignorieren. Wenn du die App samt ihren Daten löschst, wird auch dein lokaler Fortschritt entfernt.</p>')
+        parts.append(f'<p>Für das Spielen selbst ist keine Internetverbindung erforderlich. {html.escape(a["local_data"])} werden auf deinem Gerät gespeichert. Deine bisherigen Ergebnisse können lokal für freiwillige Übungsvorschläge verwendet werden. Du kannst diese Vorschläge ignorieren. Wenn du die App samt ihren Daten löschst, wird auch dein lokaler Fortschritt entfernt.</p>')
         parts.append("<h2>3. Ton und freiwillige Einführung</h2><p>Die Einführung kann übersprungen werden. Für die Sprachausgabe werden nur vom System als lokal gemeldete Stimmen angesprochen. Es gibt keine Sprachaufnahme und die App benötigt keinen Zugriff auf das Mikrofon.</p>")
         parts.append("<h2>4. Testversion</h2><p>Bei einer Installation über TestFlight verarbeitet Apple Informationen zum Testbetrieb. Apple kann zum Beispiel Angaben zu Installationen und Abstürzen sowie freiwillig eingereichtes Feedback an Entwickler weitergeben. <a href='https://testflight.apple.com/'>Hinweise von Apple zu TestFlight</a></p>")
     elif a["kind"] == "deen":
@@ -139,23 +204,33 @@ def privacy(a):
 </ul>
 <p>Rechtsgrundlage ist die Bereitstellung der von dir genutzten Funktion (Art. 6 Abs. 1 lit. b DSGVO). Diese Anbieter können Daten auch außerhalb der EU verarbeiten.</p>""")
     else:
-        parts.append("<p>Trainingsplan, absolvierte Einheiten, Fortschritt und Einstellungen werden nur lokal auf deinem iPhone gespeichert. Es gibt kein Konto, keine Werbung, keine Analyse- oder Tracking-Dienste, und es werden keine Gesundheitsdaten an uns oder Dritte übertragen. Wenn du die App löschst, werden diese Daten entfernt.</p>")
+        if versioned:
+            parts.append("<p>Trainingsplan, absolvierte Einheiten, Fortschritt und Einstellungen bleiben auf deinem Gerät. Beim Löschen der App werden diese lokalen Daten entfernt.</p>")
+        else:
+            parts.append("<p>Trainingsplan, absolvierte Einheiten, Fortschritt und Einstellungen werden nur lokal auf deinem iPhone gespeichert. Es gibt kein Konto, keine Werbung, keine Analyse- oder Tracking-Dienste, und es werden keine Gesundheitsdaten an uns oder Dritte übertragen. Wenn du die App löschst, werden diese Daten entfernt.</p>")
         if a["slug"] == "pilates-zuhause":
             parts[-1]=parts[-1].replace("auf deinem iPhone", "auf deinem iPhone oder iPad").replace("Es gibt kein Konto", "Es gibt kein separates App-Konto")
             parts.append('<h2>Abonnement und Kaufprüfung</h2><p>Apple verarbeitet den Abschluss, die Verlängerung und die Wiederherstellung des Abonnements über deinen Apple Account. Die App prüft die von Apple signierten Kaufnachweise mit StoreKit auf deinem Gerät, um den Zugang zum Training freizuschalten. Wir erhalten keine Zahlungsdaten. Wenn du die App löschst, bleibt ein laufendes Abonnement bestehen. <a href="https://support.apple.com/de-at/118428">Abo bei Apple verwalten oder kündigen</a>.</p>')
     if a["iap"]:
         parts.append(iap_section(n, a["rc"]))
-    if a["ads"]:
+    if versioned:
+        parts.append(ad_details(slug))
+    elif a["ads"]:
         parts.append(ads_section(n))
     parts.append(a["extra"])
     parts.append("<h2>Kein Verkauf von Daten</h2><p>Wir verkaufen keine personenbezogenen Daten und erstellen keine Nutzerprofile.</p>")
     parts.append(RECHTE)
     parts.append("""<h2 lang="en">Summary in English</h2><p lang="en">""" + html.escape(n) +
-                 (" keeps training data on your device. No separate app account is needed. Apple handles subscription payments and restores. The app checks signed transactions on your device. We do not receive your payment details." if a["slug"] == "pilates-zuhause" else " requires no account; app data stays on your device.") +
+                 (" keeps training data on your device. No separate app account is needed. Apple handles subscription payments and restores. The app checks signed transactions on your device. We do not receive your payment details." if a["slug"] == "pilates-zuhause" else
+                  " requires no app account. Progress is stored on your device." if versioned else
+                  " requires no account; app data stays on your device.") +
                  (" Purchases are processed by Apple" + (" and verified via RevenueCat" if a["rc"] else "") + "." if a["iap"] else "") +
-                 (" Optional rewarded ads (Google AdMob) are shown only to users who state they are 18+, only after consent (Google UMP in the EEA/UK/CH) and only non-personalized." if a["ads"] else " No ads, no analytics, no tracking.") +
+                 (" " + ad_scope(slug, "en") if versioned else
+                  " Optional rewarded ads (Google AdMob) are shown only to users who state they are 18+, only after consent (Google UMP in the EEA/UK/CH) and only non-personalized." if a["ads"] else " No ads, no analytics, no tracking.") +
                  (" Location is optional and used only for prayer times and qibla; prayer times may be fetched from AlAdhan and Quran audio streamed from Al Quran Cloud." if a["kind"] == "deen" else "") +
                  f" Contact: {MAIL}.</p>")
+    if versioned:
+        parts.append(ad_details(slug, "en"))
     page(f"{a['slug']}-datenschutz.html", f"Datenschutz – {n}", "\n".join(parts))
 
 def support(a):
@@ -164,7 +239,11 @@ def support(a):
     if a["iap"]:
         faq.append(("Wie stelle ich Käufe wieder her?", "Öffne im Spiel den Shop und tippe auf „Käufe wiederherstellen“. Verwende dieselbe Apple-ID wie beim Kauf. Falls es nicht klappt, schick uns Produktname und Datum des Kaufs, aber niemals Passwörter oder Zahlungsdaten."))
         faq.append(("Wie bekomme ich eine Rückerstattung?", "Rückerstattungen wickelt Apple ab: reportaproblem.apple.com."))
-    if a["ads"]:
+    versioned = uses_versioned_ads(slug)
+    if versioned:
+        faq.append(("Wann sehe ich Werbung?", ad_scope(slug)))
+        faq.append(("Wie melde ich eine unangemessene Anzeige?", f"Schreib uns an {MAIL}. Nenne die App, den ungefähren Zeitpunkt und den Inhalt der Anzeige. Bitte lass persönliche Daten und Gesundheitsangaben weg."))
+    elif a["ads"]:
         faq.append(("Muss ich Werbung ansehen?", "Nein. Werbung gibt es nur als freiwilliges Belohnungs-Video, nur ab 18 Jahren und nur nach deiner Einwilligung. Deine Auswahl änderst du im Spiel unter „Datenschutz-Einstellungen“."))
     if a["kind"] == "game":
         faq.append(("Wo wird mein Spielstand gespeichert?", "Lokal auf deinem iPhone. Wenn du die App löschst, geht der Spielstand verloren."))
@@ -181,7 +260,10 @@ def support(a):
             ("Was passiert nach der Gratiswoche?", "Dein Abo verlängert sich automatisch zum gewählten Monats- oder Jahrespreis, bis du kündigst. Apple berechnet das Jahresabo für das ganze Jahr auf einmal."),
             ("Wie kündige ich?", "Öffne auf deinem Gerät die Einstellungen, tippe auf deinen Namen und dann auf „Abonnements“. Wähle Pilates zuhause und kündige dort. Wenn du keine Verlängerung möchtest, kündige mindestens 24 Stunden vor Ablauf der Testphase. Das Löschen der App beendet das Abo nicht."),
             ("Wie erhalte ich meinen Zugang zurück?", "Nutze denselben Apple Account wie beim Abschluss und tippe in der Tarifansicht auf „Käufe wiederherstellen“. Deine lokal gespeicherten Trainingsdaten lassen sich damit nicht wiederherstellen.")])
-    faq.append(("Wie lösche ich meine Daten?", "Alle App-Daten liegen auf deinem Gerät. Lösche die App, dann sind sie entfernt. Ein Konto, das gelöscht werden müsste, gibt es nicht."))
+    if versioned:
+        faq.append(("Wie lösche ich meine Daten?", "Das Löschen der App entfernt lokal gespeicherte Daten auf diesem Gerät. Es löscht keine Kaufbelege bei Apple oder Daten bei Werbediensten. Hinweise zu den jeweiligen Diensten stehen in der Datenschutzerklärung."))
+    else:
+        faq.append(("Wie lösche ich meine Daten?", "Alle App-Daten liegen auf deinem Gerät. Lösche die App, dann sind sie entfernt. Ein Konto, das gelöscht werden müsste, gibt es nicht."))
     faq.append(("Ich habe einen Fehler gefunden.", f"Schreib uns an {MAIL} mit Gerätemodell, iOS-Version, App-Version und einer kurzen Beschreibung. Ein Screenshot hilft, entferne darauf bitte persönliche Daten."))
     body = [f"<h1>{html.escape(n)} – Support</h1>", f'<p class="lead">{html.escape(a["desc"])}</p>',
             f'<div class="card"><b>Kontakt</b><br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a><br>Wir antworten in der Regel innerhalb von 2–3 Werktagen.</div>',
@@ -192,7 +274,9 @@ def support(a):
     body.append(f'<h2 lang="en">Support in English</h2><p lang="en">Questions, bugs or purchase issues: write to <a href="mailto:{MAIL}">{MAIL}</a>. ' +
                 ("Restore purchases in the in-game shop with the same Apple ID. Refunds are handled by Apple at reportaproblem.apple.com. " if a["iap"] else "") +
                 ("Eligible subscribers can try one week free across both plans. Apple renews your plan monthly or yearly unless cancelled. To avoid a charge, cancel at least 24 hours before the trial ends in Settings under your name and Subscriptions. Removing the app does not cancel the plan. To restore access, use Restore purchases with the original Apple Account. " if slug == "pilates-zuhause" else "") +
-                f'All app data is stored on your device; deleting the app deletes it. <a href="{slug}-datenschutz.html">Privacy policy</a>.</p>')
+                (ad_scope(slug, "en") + " Deleting the app removes progress stored on this device. " if versioned else
+                 "All app data is stored on your device; deleting the app deletes it. ") +
+                f'<a href="{slug}-datenschutz.html">Privacy policy</a>.</p>')
     page(f"{slug}.html", f"{n} – Support", "\n".join(body))
 
 def index():
@@ -247,8 +331,8 @@ def grandma():
     """Grandma Rose / Oma Rosi: zweisprachig, Englisch zuerst"""
     n = "Grandma Rose"
     kontakt = f'<div class="card"><b>{OWNER}</b> ({BRAND})<br>{ADDR}<br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></div>'
-    p = f"""<div lang="en"><h1>Privacy Policy: {n}</h1><p class="stand">Last updated: December 26, 2026 · <a href="#de">Deutsch</a></p>
-<p class="lead">In short: no account, no ads, no tracking. Your data stays on your device.</p>
+    p = f"""<div lang="en"><h1>Privacy Policy: {n}</h1><p class="stand">Last updated December 27, 2026 · <a href="#de">Deutsch</a></p>
+<p class="lead">You do not need an app account. {ad_scope("grandma-rose", "en")}</p>
 <h2>1. Who is responsible</h2>{kontakt}
 <h2>2. Data on your device</h2><p>Your answers to the questions at the start (for example your age group and what to go easy on), your workouts, your stand-up counter and your settings are stored only on your device. We have no server and cannot see this data. If you delete the app, this data is removed. If you have a device backup, it may contain this data.</p>
 <h2>3. Voice</h2><p>Instructions are read aloud with the voices built into your device. The app makes no recordings and does not use the microphone or camera.</p>
@@ -256,24 +340,26 @@ def grandma():
 <h2>5. Sharing with your family</h2><p>When you tap "Tell my family", your device's share menu opens. Only you decide whether and to whom the text is sent.</p>
 <h2>6. Email and website</h2><p>If you write to us, we use your message only to answer it. This website is hosted by GitHub Pages (GitHub, Inc., USA), which processes technical data such as your IP address to deliver the page. We set no cookies here.</p>
 <h2>7. Your rights</h2><p>You can ask us for access, correction or deletion of personal data we hold, such as emails. If you live in the EU, you can also complain to a data protection authority, in Austria: <a href="https://www.dsb.gv.at/">dsb.gv.at</a>.</p>
-<h2>8. Children</h2><p>The app is made for adults and does not knowingly collect data from children.</p></div>
-<hr><div id="de"><h1>Datenschutzerklärung: Fit im Sitzen: Oma Rosi</h1><p class="stand">Stand: 26. Dezember 2026</p>
-<p class="lead">Kurz gesagt: kein Konto, keine Werbung, kein Tracking. Ihre Daten bleiben auf Ihrem Gerät.</p>
+<h2>8. Children</h2><p>The app is made for adults and does not knowingly collect data from children.</p>{ad_details("grandma-rose", "en")}</div>
+<hr><div id="de"><h1>Datenschutzerklärung: Fit im Sitzen: Oma Rosi</h1><p class="stand">Stand {AD_NOTICE_DATE}</p>
+<p class="lead">Sie benötigen kein App-Konto. {ad_scope("grandma-rose")}</p>
 <h2>1. Verantwortlicher</h2>{kontakt}
 <h2>2. Daten auf Ihrem Gerät</h2><p>Ihre Antworten auf die Fragen zu Beginn (zum Beispiel Altersgruppe und was geschont werden soll), Ihre Übungstage, Ihr Aufsteh-Zähler und Ihre Einstellungen werden nur auf Ihrem Gerät gespeichert. Wir haben keinen Server und können diese Daten nicht sehen. Wenn Sie die App löschen, werden sie entfernt. Eine Sicherung Ihres Geräts kann sie enthalten.</p>
 <h2>3. Sprachansage</h2><p>Die Anleitung wird mit den Stimmen Ihres Geräts vorgelesen. Die App nimmt nichts auf und nutzt weder Mikrofon noch Kamera.</p>
 <h2>4. Käufe</h2><p>Abos und Einmalkäufe wickelt Apple ab. Die App prüft die von Apple signierten Kaufnachweise mit StoreKit auf Ihrem Gerät, um die Übungen freizuschalten. Wir erhalten keine Zahlungsdaten. Apple zeigt uns Verkaufsberichte ohne Ihren Namen. Siehe <a href="https://www.apple.com/legal/privacy/">Datenschutz bei Apple</a>.</p>
 <h2>5. Teilen mit der Familie</h2><p>Wenn Sie auf „Meiner Familie erzählen“ tippen, öffnet sich das Teilen-Menü Ihres Geräts. Nur Sie entscheiden, ob und an wen der Text geht.</p>
-{RECHTE}</div>"""
+{ad_details("grandma-rose")}{RECHTE}</div>"""
     page("grandma-rose-privacy.html", f"Privacy Policy – {n}", p)
     q = f"""<div lang="en"><h1>{n}: Help</h1><p class="lead">Gentle chair exercises, a few minutes a day.</p>
 <div class="card"><b>Contact</b><br>Email: <a href="mailto:{MAIL}">{MAIL}</a></div><p><a href="grandma-rose-privacy.html">Privacy policy</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of Use (EULA)</a> · <a href="#de">Deutsch</a></p>
+<h3>When can ads appear?</h3><p>{ad_scope("grandma-rose", "en")} <a href="grandma-rose-privacy.html#ads-en">Privacy choices and reporting an ad</a></p>
 <h3>How do the 7 free days work?</h3><p>All exercises are open for 7 days after you start. No subscription begins and nothing is charged. After that you choose a yearly plan, a monthly plan or a one-time purchase. Without a purchase, the exercises are locked.</p>
 <h3>How do I cancel?</h3><p>On your iPhone, open Settings, tap your name, then Subscriptions, then {n}. Cancel at least 24 hours before the renewal date. Deleting the app does not cancel a subscription.</p>
 <h3>I have a new iPhone. How do I get my access back?</h3><p>Install the app with the same Apple Account, open the purchase page and tap "Restore purchases". Your workout history is stored on the device and may not move with you.</p>
 <h3>How do I get a refund?</h3><p>Apple handles refunds: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p>
 <h3>Is the app right for me?</h3><p>The app is not a medical product and does not replace medical advice. Talk to your doctor before you begin, especially after surgery or if you have a health condition. Stop right away if you feel dizzy, have pain or trouble breathing.</p></div>
 <hr><div id="de"><h1>Fit im Sitzen: Oma Rosi – Hilfe</h1>
+<h3>Wann kann Werbung erscheinen?</h3><p>{ad_scope("grandma-rose")} <a href="grandma-rose-privacy.html#werbung">Datenschutzoptionen und Anzeigen melden</a></p>
 <h3>Wie funktionieren die 7 Gratis-Tage?</h3><p>Nach dem Start sind 7 Tage lang alle Übungen offen. Es beginnt kein Abo und es wird nichts abgebucht. Danach wählen Sie Jahresabo, Monatsabo oder Einmalkauf. Ohne Kauf sind die Übungen gesperrt.</p>
 <h3>Wie kündige ich?</h3><p>Öffnen Sie auf dem iPhone die Einstellungen, tippen Sie auf Ihren Namen, dann auf „Abonnements“ und auf die App. Kündigen Sie mindestens 24 Stunden vor der Verlängerung. Das Löschen der App beendet das Abo nicht.</p>
 <h3>Ich habe ein neues iPhone.</h3><p>Laden Sie die App mit demselben Apple Account und tippen Sie auf der Kaufseite auf „Käufe wiederherstellen“.</p>
