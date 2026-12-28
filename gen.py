@@ -514,5 +514,8 @@ if __name__ == "__main__":
     miso_day()
     from portal import build
     build(OUT)
+    from shutil import copyfile
+    for document in ("hold-my-no-privacy.html", "hold-my-no-support.html"):
+        copyfile(os.path.join(os.path.dirname(OUT), document), os.path.join(OUT, document))
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     print("\n".join(sorted(os.listdir(OUT))))
