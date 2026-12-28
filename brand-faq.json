@@ -1,0 +1,41 @@
+{
+  "roof-rush": [
+    ["Wie steuere ich, wie weit Milo springt?", "Halte den Bildschirm gedrückt und lass zum Absprung los. Je tiefer Milo in die Hocke geht, desto weiter springt er. Für Münzen und Serienpunkte zielst du auf die goldene Mitte des nächsten Dachs."],
+    ["Was bedeuten die blauen und roten Dächer?", "Blaue Dächer bewegen sich. Beobachte vor dem Sprung, in welche Richtung sie fahren. Rote Dächer brechen kurz nach der Landung ein. Bereite dort sofort den nächsten Sprung vor."]
+  ],
+  "oakrush": [
+    ["Wie starte ich mit einem anderen Helden?", "Tippe in der Burg vor dem Kampf auf „Held wechseln“ oder „Helden“. Wähle deinen Helden aus und tippe auf „Spielen“. Ohne eigene Auswahl zieht Falk mit seinem Schwert in den Kampf."],
+    ["Warum bekomme ich beim zweiten Sieg keine weitere Truhe?", "Die zusätzliche Truhe gibt es beim ersten Sieg in jeder fünften Mission. Hast du die Truhe aus Mission 5 schon erhalten, wartet die nächste in Mission 10."]
+  ],
+  "raccoons-vs-socks": [
+    ["Wo kann ich einen Waschbären platzieren?", "Ziehe ihn auf einen freien Platz neben dem Weg. Wenn du vorher sehen möchtest, wie er angreift, tippe rechts auf seine Figur."],
+    ["Wie mache ich meinen Waschbären zum Ninja?", "Tippe auf einen platzierten Waschbären und wähle „Ninja“. Mit dem ersten Kauf legst du für diese Figur fest, ob sie sich zum Ninja, Titan oder Waldläufer entwickelt."],
+    ["Wann kann ich die Schaumwelle einsetzen?", "Sammle drei Sockenpaare. Sobald Socken auf dem Weg zum Korb sind, kannst du die Schaumwelle auslösen."]
+  ],
+  "goldfront": [
+    ["Wie komme ich schneller an Gold?", "Erobere einen Posten. Er liefert dir jede Sekunde Gold und deine Gräber können von dort aus direkt mit der Arbeit beginnen."],
+    ["Wie gebe ich einen Befehl, ohne Zeit zu verlieren?", "Tippe unter der Minikarte auf einen Auftrag. Die Schlacht pausiert, bis du einen Befehl auswählst oder zur Schlacht zurückkehrst."]
+  ],
+  "tierschach": [
+    ["Warum kann mein Tiger nicht über den Fluss springen?", "Tiger und Löwe springen nur gerade über den Fluss. Prüfe, ob eine Ratte im Wasser auf der Sprunglinie steht. Auch deine eigene Ratte blockiert den Sprung."],
+    ["Kann meine Ratte vom Wasser aus eine Figur am Ufer schlagen?", "Nein. Die Ratte muss zuerst an Land gehen. Auch in der Gegenrichtung kann sie eine Figur im Wasser erst schlagen, wenn sie selbst im Wasser ist."]
+  ],
+  "deen-daily": [
+    ["Wie finde ich Gebetszeiten ohne Standortfreigabe?", "Wähle deine Stadt oder Moschee von Hand aus. So kannst du die Gebetszeiten auch bei ausgeschaltetem GPS nachsehen."],
+    ["Warum zeigt meine Moschee andere Gebetszeiten an?", "Die Zeiten können je nach Berechnungsmethode und örtlichem Gebetsplan abweichen. Prüfe die in Deen Daily angezeigte Quelle und vergleiche sie mit dem aktuellen Plan deiner Moschee."],
+    ["Wie lösche ich meine gespeicherten Angaben?", "Öffne die Einstellungen in Deen Daily und setze die lokal gespeicherten Daten zurück. Eine erteilte Standortfreigabe kannst du separat in den Einstellungen deines Geräts oder Browsers widerrufen."]
+  ],
+  "first-rep": [
+    ["Wie finde ich Übungen für die Geräte, die ich zu Hause habe?", "Öffne die Bibliothek und filtere die Übungen nach Gerät und Level. Für ein Training ohne Geräte findest du unter den Trainingsplänen auch „Home ohne Geräte“."],
+    ["Wie sehe ich mir eine einzelne Haltung genauer an?", "Tippe in der Übung auf den gewünschten Schritt. Ziehe die Figur mit einem Finger, um die Haltung von der Seite oder von hinten zu sehen."],
+    ["Wie setze ich ein unterbrochenes Training fort?", "Öffne die Trainingspläne. Tippe auf „Weiter mit“ und den Namen deines laufenden Plans. Die angezeigte Stufe hilft dir, dich zu orientieren."]
+  ],
+  "mat-moves": [
+    ["Wie stelle ich mein eigenes Pilates-Training zusammen?", "Tippe in der Übungsliste bei den gewünschten Übungen auf das Pluszeichen. Unter „Meine Routinen“ kannst du eigene Abläufe benennen und die Zeiten festlegen. Dein 28-Tage-Plan bleibt erhalten."],
+    ["Wie kann ich eine Bewegung von der Seite sehen?", "Tippe während der Übung auf „Seite“. Für einen anderen Blickwinkel ziehst du die Figur mit einem Finger. Mit zwei Fingern kannst du die Ansicht vergrößern oder verkleinern."]
+  ],
+  "miso-day": [
+    ["Warum fehlt mein Google-Kalender in Miso Day?", "Füge dein Google-Konto in den Kalendereinstellungen des iPhones hinzu und aktiviere die Kalendersynchronisierung. Sobald du die Termine in Apples Kalender-App siehst, öffne in Miso Day „Apple & Google Calendar“, tippe auf „Refresh“ und wähle den Kalender aus."],
+    ["Warum zeigt das Widget noch alte Termine?", "Öffne Miso Day nach Änderungen am Kalender und mindestens alle zwei Tage. Das Widget und die Erinnerungen nutzen die zuletzt geladenen Kalenderdaten bis zu 48 Stunden lang. Wann das Widget auf dem Bildschirm aktualisiert wird, bestimmt iOS."]
+  ]
+}

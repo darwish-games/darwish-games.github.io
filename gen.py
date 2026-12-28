@@ -512,5 +512,7 @@ if __name__ == "__main__":
         privacy(a); support(a)
     index(); impressum(); agb(); grandma()
     miso_day()
+    from portal import build
+    build(OUT)
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     print("\n".join(sorted(os.listdir(OUT))))
