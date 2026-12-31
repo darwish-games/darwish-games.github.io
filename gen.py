@@ -82,7 +82,7 @@ def iap_section(name, revenuecat):
 APPS = [
  dict(slug="oakrush", name="Oakrush: Talwacht", kind="game", ads=True, iap=True, rc=False,
       desc="Mittelalterliches Turmverteidigungs-Spiel: verteidige dein Tal mit Türmen und Helden gegen Gegnerwellen.",
-      extra="""<h2>Game Center</h2><p>Für Ranglisten kann Oakrush Apples Game Center nutzen. Wenn du in iOS bei Game Center angemeldet bist, übermittelt Apple deinen Game-Center-Spielernamen und deine Punkte an die Rangliste. Das steuerst du in den iOS-Einstellungen unter „Game Center“.</p>"""),
+      extra="""<h2>Ranglisten</h2><p>Die Ranglisten in iOS-Build 304 bleiben auf deinem Gerät. Apple Game Center ist in diesem Build nicht aktiviert; Spielnamen oder Punkte werden darüber nicht übermittelt.</p>"""),
  dict(slug="raccoons-vs-socks", name="Raccoons vs. Socks", kind="game", ads=True, iap=True, rc=True,
       desc="Tower-Defense mit Waschbären: platziere und verbessere Verteidiger gegen Wellen von Socken.", extra=""),
  dict(slug="roof-rush", name="Roof Rush", kind="game", ads=True, iap=True, rc=True,
@@ -184,12 +184,13 @@ def ad_scope(slug, lang="de"):
     """Match the installed iOS app, whether or not a particular ad loads."""
     if slug == "oakrush":
         if lang == "en":
-            return ("iOS build 301 has no ads. In build 302, adults who confirm they are at least 18 and consent "
-                    "can choose to watch an AdMob video to revive a hero or claim a victory bonus. "
-                    "Videos start only when you tap the reward button.")
-        return ("Der iOS-Build 301 ist werbefrei. In Build 302 können Erwachsene nach Altersbestätigung "
-                "ab 18 Jahren und Einwilligung ein freiwilliges AdMob-Video für eine Wiederbelebung oder einen "
-                "Bonus nach einem Sieg ansehen. Die Videos starten erst nach dem Antippen.")
+            return ("iOS build 301 has no ads. Starting with build 302, the app may offer an optional AdMob video "
+                    "for a revival or victory bonus after checking purchase entitlements and completing the required "
+                    "privacy checks. Ads are loaded only when you tap the reward button; videos never start automatically.")
+        return ("Der iOS-Build 301 ist werbefrei. Ab Build 302 kann die App nach Prüfung der Kaufberechtigungen "
+                "und den erforderlichen Datenschutzabfragen freiwillige AdMob-Videos für eine Wiederbelebung "
+                "oder einen Siegbonus anbieten. Anzeigen werden erst nach dem Antippen der Belohnung geladen; "
+                "Videos starten nicht automatisch.")
     old, first = MENU_BANNERS[slug]
     if lang == "en":
         where = {
@@ -269,6 +270,8 @@ def privacy(a):
     stand = "21. Dezember 2026" if a["kind"] == "offline" or a["slug"] == "pilates-zuhause" else STAND
     if versioned:
         stand = AD_NOTICE_DATE
+    if slug == "oakrush":
+        stand = "31. Dezember 2026"
     parts = [f"<h1>Datenschutzerklärung – {html.escape(n)}</h1>",
              f'<p class="stand">Stand: {stand}</p>',
              (f'<p class="lead">{html.escape(n)} braucht kein separates App-Konto. {scope(slug, "de")}</p>'
@@ -278,7 +281,10 @@ def privacy(a):
              VERANTWORTLICH,
              "<h2>2. Daten auf deinem Gerät</h2>"]
     if a["kind"] == "game":
-        parts.append("<p>Spielstand, Fortschritt, freigeschaltete Inhalte, Einstellungen (z. B. Lautstärke) und die gewählte Altersgruppe werden nur lokal auf deinem iPhone gespeichert. Wir haben keinen Zugriff darauf. Wenn du die App löschst, werden diese Daten entfernt.</p>")
+        if slug == "oakrush":
+            parts.append("<p>Spielstand, Fortschritt, freigeschaltete Inhalte, lokale Bestenlisten, Kaufgutschriften und Einstellungen (z. B. Lautstärke) werden auf deinem iPhone gespeichert. Wir betreiben dafür keinen eigenen Server und haben keinen Zugriff auf die lokalen Daten. Wenn du die App löschst, werden diese lokalen Daten entfernt.</p>")
+        else:
+            parts.append("<p>Spielstand, Fortschritt, freigeschaltete Inhalte, Einstellungen (z. B. Lautstärke) und die gewählte Altersgruppe werden nur lokal auf deinem iPhone gespeichert. Wir haben keinen Zugriff darauf. Wenn du die App löschst, werden diese Daten entfernt.</p>")
     elif a["kind"] == "offline":
         parts.append(f'<p>Für das Spielen selbst ist keine Internetverbindung erforderlich. {html.escape(a["local_data"])} werden auf deinem Gerät gespeichert. Deine bisherigen Ergebnisse können lokal für freiwillige Übungsvorschläge verwendet werden. Du kannst diese Vorschläge ignorieren. Wenn du die App samt ihren Daten löschst, wird auch dein lokaler Fortschritt entfernt.</p>')
         parts.append("<h2>3. Ton und freiwillige Einführung</h2><p>Die Einführung kann übersprungen werden. Für die Sprachausgabe werden nur vom System als lokal gemeldete Stimmen angesprochen. Es gibt keine Sprachaufnahme und die App benötigt keinen Zugriff auf das Mikrofon.</p>")
@@ -302,7 +308,11 @@ def privacy(a):
         if a["slug"] == "pilates-zuhause":
             parts[-1]=parts[-1].replace("auf deinem iPhone", "auf deinem iPhone oder iPad").replace("Es gibt kein Konto", "Es gibt kein separates App-Konto")
             parts.append('<h2>Abonnement und Kaufprüfung</h2><p>Apple verarbeitet den Abschluss, die Verlängerung und die Wiederherstellung des Abonnements über deinen Apple Account. Die App prüft die von Apple signierten Kaufnachweise mit StoreKit auf deinem Gerät, um den Zugang zum Training freizuschalten. Wir erhalten keine Zahlungsdaten. Wenn du die App löschst, bleibt ein laufendes Abonnement bestehen. <a href="https://support.apple.com/de-at/118428">Abo bei Apple verwalten oder kündigen</a>.</p>')
-    if a["iap"]:
+    if slug == "oakrush":
+        parts.append("""<h2>In-App-Käufe</h2>
+<p>Apple verarbeitet den Kauf des einmaligen Eichenpasses und der Alexandrit-Pakete. Die App prüft die von Apple signierten Kaufnachweise mit StoreKit auf deinem Gerät und speichert bereits verbuchte Transaktionen und die kumulierten Kaufgutschriften lokal. Wir erhalten keine Zahlungsdaten wie Kreditkarten- oder Bankdaten. Für die Zahlungsabwicklung gilt <a href="https://www.apple.com/legal/privacy/">Apples Datenschutzrichtlinie</a>.</p>
+<p>Der dauerhafte Eichenpass lässt sich mit demselben Apple Account über „Käufe wiederherstellen“ erneut abrufen. Verbrauchte Alexandrit-Pakete, der lokale Fortschritt und Gegenstände werden nicht automatisch auf einem anderen Gerät oder nach einer Neuinstallation wiederhergestellt.</p>""")
+    elif a["iap"]:
         parts.append(iap_section(n, a["rc"]))
     if versioned:
         parts.append(ad_details(slug))
@@ -315,7 +325,8 @@ def privacy(a):
                  (" keeps training data on your device. No separate app account is needed. Apple handles subscription payments and restores. The app checks signed transactions on your device. We do not receive your payment details." if a["slug"] == "pilates-zuhause" else
                   " requires no app account. Progress is stored on your device." if versioned else
                   " requires no account; app data stays on your device.") +
-                 (" Purchases are processed by Apple" + (" and verified via RevenueCat" if a["rc"] else "") + "." if a["iap"] else "") +
+                 (" Purchases are processed by Apple. The app verifies signed StoreKit transactions locally and stores credited purchases on your device. We do not receive payment details. The permanent Oak Pass is restorable with the same Apple Account; consumed currency and progress do not automatically transfer. Game Center is disabled in build 304 and rankings stay on your device." if slug == "oakrush" else
+                  " Purchases are processed by Apple" + (" and verified via RevenueCat" if a["rc"] else "") + "." if a["iap"] else "") +
                  (" " + scope(slug, "en") if versioned else
                   " Optional rewarded ads (Google AdMob) are shown only to users who state they are 18+, only after consent (Google UMP in the EEA/UK/CH) and only non-personalized." if a["ads"] else " No ads, no analytics, no tracking.") +
                  (" Location is optional and used only for prayer times and qibla; prayer times may be fetched from AlAdhan and Quran audio streamed from Al Quran Cloud." if a["kind"] == "deen" else "") +
