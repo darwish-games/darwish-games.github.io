@@ -130,6 +130,14 @@ FITNESS_UPDATES = {
 }
 
 def fitness_scope(slug, lang):
+    if slug == "kraftstart":
+        if lang == "en":
+            return ("Version 1.0 of Kraftstart (build 103) has no ads. In First Rep 1.1 (from build 406), a non-personalized Google AdMob banner may appear only on the app’s home screen. "
+                    "In the First Rep 1.2 update (build 408), a banner may appear only on the completion screen after a fully completed guided workout. The home screen in 1.2, exercise guides, plans, workouts in progress and progress view remain ad-free. "
+                    "The app requests a banner only if you allow tracking in iOS and Google’s consent service (UMP) allows an ad request. Declining tracking does not limit any features or change your access.")
+        return ("Die Version Kraftstart 1.0 (Build 103) ist werbefrei. In First Rep 1.1 (ab Build 406) kann ein nicht personalisiertes Banner von Google AdMob ausschließlich auf der Startseite erscheinen. "
+                "Im Update First Rep 1.2 (Build 408) kann ein Banner ausschließlich in der Abschlussansicht einer vollständig absolvierten geführten Trainingseinheit erscheinen. Die Startseite in 1.2, Übungsanleitungen, Pläne, laufendes Training und die Fortschrittsansicht bleiben werbefrei. "
+                "Die App fordert es nur an, wenn du Tracking in iOS erlaubst und Googles Einwilligungsdienst (UMP) die Anzeigenanfrage zulässt. Eine Ablehnung schränkt keine Funktionen ein und ändert deinen Zugang nicht.")
     new, build = FITNESS_UPDATES[slug]
     old = MENU_BANNERS[slug][0]
     mat = slug == "pilates-zuhause"
@@ -152,14 +160,14 @@ def fitness_choices(slug, lang):
     mat = slug == "pilates-zuhause"
     if lang == "en":
         path = ("In the optional Studio preview, choose “Ad options and reporting”, then “Privacy choices”. The preview isn’t part of the ad-free training area."
-                if mat else "On the app’s home screen, tap “Privacy options” when available.")
+                if mat else "In 1.1, tap “Privacy options” on the home screen when available; in 1.2, open the app’s settings and tap “Privacy options” when available.")
         return ("To withdraw tracking permission, open Settings → Privacy & Security → Tracking and turn off the app’s permission. "
                 "This stops new banner requests. Google’s privacy choices are separate. " + path +
                 " Opening these options yourself can contact Google UMP even without tracking permission. "
                 "Where Google offers a form, you can change or withdraw consent for future processing. "
                 "With iOS tracking still enabled, some choices may allow limited ads.")
     path = ("Tippe in der freiwilligen Studio-Vorschau auf „Werbeoptionen und Anzeige melden“ und dann auf „Datenschutzauswahl“. Im werbefreien Trainingsbereich gibt es diese Vorschau nicht."
-            if mat else "Tippe auf der Startseite der App auf „Datenschutzoptionen“, falls die Schaltfläche angezeigt wird.")
+            if mat else "Tippe in 1.1 auf der Startseite auf „Datenschutzoptionen“, falls die Schaltfläche angezeigt wird; in 1.2 findest du diese Auswahl in den App-Einstellungen, sofern sie angezeigt wird.")
     return ("Du kannst die Tracking-Erlaubnis unter „Einstellungen“ → „Datenschutz & Sicherheit“ → „Tracking“ für diese App ausschalten. "
             "Dann fordert die App keine neuen Banner an. Deine Auswahl bei Google ist davon getrennt. " + path +
             " Wenn du diese Optionen selbst öffnest, kann sich Google UMP auch ohne Tracking-Erlaubnis mit Google verbinden. "
@@ -182,6 +190,8 @@ def fitness_report(slug, lang):
 
 def ad_scope(slug, lang="de"):
     """Match the installed iOS app, whether or not a particular ad loads."""
+    if slug == "kraftstart":
+        return fitness_scope(slug, lang)
     if slug == "oakrush":
         if lang == "en":
             return ("iOS build 301 has no ads. Starting with build 302, the app may offer an optional AdMob video "
@@ -211,12 +221,14 @@ def fitness_details(slug, lang):
     first = MENU_BANNERS[slug][1]
     mat = slug == "pilates-zuhause"
     choices = html.escape(fitness_choices(slug, lang))
+    versions = "1.1" if mat else ("1.1 and 1.2" if lang == "en" else "1.1 und 1.2")
+    earlier = ("in the same place" if mat else "on the home screen") if lang == "en" else ("an derselben Stelle" if mat else "auf der Startseite")
     report = html.escape(fitness_report(slug, lang)).replace(MAIL, f'<a href="mailto:{MAIL}">{MAIL}</a>')
     if lang == "en":
         diagnostics = ("Mat Moves disables the ad SDK’s crash reporting and automatic device location collection. An IP address may still indicate an approximate location."
                        if mat else "Google may also process crash reports from the ad SDK.")
-        return f"""<section lang="en" id="ads-en"><h2>Ads and privacy choices in {new} 1.1</h2>
-<p>Earlier test versions (from build {first} up to but excluding build {build}) could show a banner in the same place. The iOS tracking permission described here is required from build {build}.</p>
+        return f"""<section lang="en" id="ads-en"><h2>Ads and privacy choices in {new} {versions}</h2>
+<p>Earlier test versions (from build {first} up to but excluding build {build}) could show a banner {earlier}. The iOS tracking permission described here is required from build {build}.</p>
 <p>If you decline App Tracking Transparency (ATT), or permission is restricted or unavailable, the app does not request ads. With permission, Google may use your device’s advertising identifier to measure ads across apps and websites. The app requests only non-personalized ads.</p>
 <p>Google UMP may contact Google before the first ad to check which privacy options apply and request consent where required. The app does not share health information, exercise selections or workout history for advertising.</p>
 <p>Google and the ad partners shown in the privacy options may process your IP address, approximate location, device and app identifiers, consent choices, ad views and taps, usage, performance and other diagnostics. {diagnostics} These data help serve, measure and bill for ads, limit how often they appear, diagnose errors and prevent fraud. Even non-personalized ads may involve reading or storing device identifiers.</p>
@@ -225,8 +237,8 @@ def fitness_details(slug, lang):
 <h3>Reporting an ad is optional</h3><p>{report}</p></section>"""
     diagnostics = ("Mat Moves schaltet die Absturzberichte des Werbe-SDK und dessen automatische Standortabfrage am Gerät aus. Aus der IP-Adresse lässt sich dennoch eine ungefähre Region ableiten."
                    if mat else "Google kann auch Absturzberichte des Werbe-SDK verarbeiten.")
-    return f"""<section id="werbung"><h2>Werbung und Datenschutzoptionen in {new} 1.1</h2>
-<p>In früheren Testfassungen (ab Build {first}, vor Build {build}) konnte an derselben Stelle bereits ein Banner erscheinen. Die hier beschriebene Tracking-Freigabe in iOS ist ab Build {build} erforderlich.</p>
+    return f"""<section id="werbung"><h2>Werbung und Datenschutzoptionen in {new} {versions}</h2>
+<p>In früheren Testfassungen (ab Build {first}, vor Build {build}) konnte {earlier} bereits ein Banner erscheinen. Die hier beschriebene Tracking-Freigabe in iOS ist ab Build {build} erforderlich.</p>
 <p>Lehnst du die iOS-Trackinganfrage (App Tracking Transparency, ATT) ab, ist die Erlaubnis eingeschränkt oder fehlt sie, fordert die App keine Werbung an. Mit deiner Erlaubnis kann Google die Werbe-ID deines Geräts verwenden, um die Wirkung von Werbung über Apps und Websites hinweg zu messen. Die App fordert ausschließlich nicht personalisierte Anzeigen an.</p>
 <p>Google UMP kann vor der ersten Anzeige eine Verbindung zu Google herstellen, um die nötigen Datenschutzoptionen zu bestimmen und gegebenenfalls deine Einwilligung einzuholen. Die App gibt weder Gesundheitsdaten noch deine Übungsauswahl oder deinen Trainingsverlauf für Werbezwecke weiter.</p>
 <p>Google und die in den Datenschutzoptionen genannten Werbepartner können IP-Adresse, ungefähren Standort, Geräte- und App-Kennungen, Datenschutzauswahl, angezeigte Werbung, Klicks, Nutzungs-, Leistungs- und weitere Diagnosedaten verarbeiten. {diagnostics} Diese Daten dienen der Auslieferung, Messung und Abrechnung von Anzeigen, der Begrenzung ihrer Häufigkeit, der Fehleranalyse und dem Schutz vor Betrug. Auch bei nicht personalisierten Anzeigen können Dienste Kennungen auf dem Gerät speichern oder auslesen.</p>
@@ -272,6 +284,8 @@ def privacy(a):
         stand = AD_NOTICE_DATE
     if slug == "oakrush":
         stand = "31. Dezember 2026"
+    if slug == "kraftstart":
+        stand = "2. Januar 2027"
     parts = [f"<h1>Datenschutzerklärung – {html.escape(n)}</h1>",
              f'<p class="stand">Stand: {stand}</p>',
              (f'<p class="lead">{html.escape(n)} braucht kein separates App-Konto. {scope(slug, "de")}</p>'
